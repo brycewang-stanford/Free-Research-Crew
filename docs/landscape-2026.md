@@ -196,7 +196,7 @@ each project's own paper or page, as of 2026-11-21; they are not our measurement
 | **AI Scientist v2** (Sakana) | ML papers, agentic tree search | No | No | First fully generated paper accepted at a workshop |
 | **Academic Research Skills** (Claude Code) | Deep research, writing, a seven-agent review suite | Yes | No | The most-starred Claude Code research plugin (several thousand stars) |
 | **ARIS** ([`skills/aris`](../skills/aris)) | Overnight ML research loops with an adversarial reviewer | Optional | Partly | The design the crew's Reviewer follows |
-| **Free-Research-Crew** ([`crew/`](../crew/)) | CS and social-science papers with real runs | Yes, four gates the tool and a hook enforce | Yes: no analysis before the design gate, code reviewed before it runs, every number a macro from a logged run, every citation verified, a clean rerun before submission | 8 seed papers (7 final), mostly replications, with full workspaces and failures published; passes a null-effect seed with a hidden answer key |
+| **Free-Research-Crew** ([`crew/`](../crew/)) | CS and social-science papers with real runs | Yes, four gates the tool and a hook enforce | Yes: no analysis before the design gate, code reviewed before it runs, every number a macro from a logged run, every citation verified, a clean rerun before submission | 9 final papers: 8 seed tasks, mostly replications, and 1 open question (inconclusive, as its pre-specified power run predicted); full workspaces and failures published; passes a null-effect seed with a hidden answer key |
 
 **What the crew does best.** Nothing else on this list makes integrity mechanical: the
 tool refuses an analysis run before the design gate or before a passing code review, fails
@@ -208,8 +208,9 @@ whose true effect is zero.
 **Where it is not the best yet.**
 
 1. **Volume and novelty.** APE has produced roughly a hundred times as many papers, and
-   on new questions. The crew's papers are mostly replications of known results. No crew
-   paper yet asks an open question.
+   on new questions. The crew's papers are mostly replications of known results; one
+   (`gallery/ss-ca-fastfood-wage`, 2026-11-23) asks an open question, and its pre-specified
+   answer is "inconclusive".
 2. **Speed.** A paper took 5–25 hours of elapsed time (18–25 for the six run together),
    0.4–13 of them waiting at gates, although its agents were busy for only a few hours:
    one PI session served several papers in turn and ran their subagents mostly one after

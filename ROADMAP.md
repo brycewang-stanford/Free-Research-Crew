@@ -121,7 +121,7 @@ These need outside people or more time than a week, so they stay on the list wit
   [`benchmarks/scienceagentbench`](benchmarks/scienceagentbench),
   [`benchmarks/mlagentbench`](benchmarks/mlagentbench))
 - 20 seed tasks (eight so far)
-- A paper on an open question (all eight seeds so far are replications or synthetic tests; one is in progress in `gallery/ss-ca-fastfood-wage/`)
+- More papers on open questions: the first, [`gallery/ss-ca-fastfood-wage/`](gallery/ss-ca-fastfood-wage/) (California's $20 fast-food wage), was final on 2026-11-23 with an inconclusive pre-specified answer
 - One paper end to end in Codex
 - arXiv submission of the technical report (the week produces the draft; submitting is the human's call)
 - Workshop submission, listing PRs to other awesome lists, contributor growth

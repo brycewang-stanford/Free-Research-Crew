@@ -1,5 +1,5 @@
 {
-  "measured_on": "2026-11-21T13:18:05+08:00",
+  "measured_on": "2026-11-23T09:39:33+08:00",
   "prices_usd_per_mtok": {
     "claude-opus-5-5": {
       "input": 4.0,
@@ -59,29 +59,29 @@
         "pi": {
           "tokens": {
             "input": 248,
-            "output": 83642,
-            "cache_read": 39198426,
+            "output": 83879,
+            "cache_read": 39251426,
             "cache_write_5m": 0,
-            "cache_write_1h": 896986
+            "cache_write_1h": 897069
           },
-          "api_usd": 16.81,
+          "api_usd": 16.83,
           "unpriced_models": []
         }
       },
       "subagent_minutes_by_role": {},
       "tokens": {
         "input": 1617,
-        "output": 794154,
-        "cache_read": 116946342,
+        "output": 794390,
+        "cache_read": 116999342,
         "cache_write_5m": 4782058,
-        "cache_write_1h": 896986
+        "cache_write_1h": 897069
       },
       "models": [
         "<synthetic>",
         "claude-fable-5-2",
         "claude-opus-5-5"
       ],
-      "api_usd": 70.48,
+      "api_usd": 70.5,
       "unpriced_models": [
         "<synthetic>"
       ]
@@ -109,28 +109,28 @@
         },
         "pi": {
           "tokens": {
-            "input": 239,
-            "output": 80156,
-            "cache_read": 40556433,
+            "input": 276,
+            "output": 89695,
+            "cache_read": 48475145,
             "cache_write_5m": 0,
-            "cache_write_1h": 149520
+            "cache_write_1h": 165417
           },
-          "api_usd": 10.91,
+          "api_usd": 12.81,
           "unpriced_models": []
         }
       },
       "subagent_minutes_by_role": {},
       "tokens": {
-        "input": 1795,
-        "output": 868695,
-        "cache_read": 129081631,
+        "input": 1832,
+        "output": 878234,
+        "cache_read": 137000343,
         "cache_write_5m": 4290978,
-        "cache_write_1h": 149520
+        "cache_write_1h": 165417
       },
       "models": [
         "claude-opus-5-5"
       ],
-      "api_usd": 65.85,
+      "api_usd": 67.75,
       "unpriced_models": []
     },
     {
@@ -157,12 +157,12 @@
         "pi": {
           "tokens": {
             "input": 312,
-            "output": 112180,
-            "cache_read": 56785184,
+            "output": 112417,
+            "cache_read": 56838184,
             "cache_write_5m": 0,
-            "cache_write_1h": 457926
+            "cache_write_1h": 458008
           },
-          "api_usd": 17.5,
+          "api_usd": 17.52,
           "unpriced_models": []
         }
       },
@@ -181,17 +181,17 @@
         }
       },
       "tokens": {
-        "input": 2127,
-        "output": 1057793,
-        "cache_read": 173079596,
+        "input": 2128,
+        "output": 1058030,
+        "cache_read": 173132596,
         "cache_write_5m": 8711971,
-        "cache_write_1h": 457926
+        "cache_write_1h": 458008
       },
       "models": [
         "claude-fable-5-2",
         "claude-opus-5-5"
       ],
-      "api_usd": 103.24,
+      "api_usd": 103.26,
       "unpriced_models": []
     },
     {
@@ -218,12 +218,12 @@
         "pi": {
           "tokens": {
             "input": 159,
-            "output": 51676,
-            "cache_read": 34663458,
+            "output": 51912,
+            "cache_read": 34716458,
             "cache_write_5m": 0,
-            "cache_write_1h": 1350632
+            "cache_write_1h": 1350715
           },
-          "api_usd": 18.77,
+          "api_usd": 18.79,
           "unpriced_models": []
         }
       },
@@ -255,16 +255,16 @@
       },
       "tokens": {
         "input": 1157,
-        "output": 634678,
-        "cache_read": 92310974,
+        "output": 634914,
+        "cache_read": 92363974,
         "cache_write_5m": 3487021,
-        "cache_write_1h": 1350632
+        "cache_write_1h": 1350715
       },
       "models": [
         "claude-haiku-5-5",
         "claude-opus-5-5"
       ],
-      "api_usd": 59.25,
+      "api_usd": 59.27,
       "unpriced_models": []
     },
     {
@@ -291,12 +291,12 @@
         "pi": {
           "tokens": {
             "input": 204,
-            "output": 63871,
-            "cache_read": 36607462,
+            "output": 64108,
+            "cache_read": 36660462,
             "cache_write_5m": 0,
-            "cache_write_1h": 572950
+            "cache_write_1h": 573032
           },
-          "api_usd": 13.18,
+          "api_usd": 13.2,
           "unpriced_models": []
         }
       },
@@ -328,15 +328,15 @@
       },
       "tokens": {
         "input": 1618,
-        "output": 802346,
-        "cache_read": 131553055,
+        "output": 802582,
+        "cache_read": 131606055,
         "cache_write_5m": 4658143,
-        "cache_write_1h": 572950
+        "cache_write_1h": 573032
       },
       "models": [
         "claude-opus-5-5"
       ],
-      "api_usd": 70.24,
+      "api_usd": 70.25,
       "unpriced_models": []
     },
     {
@@ -363,12 +363,12 @@
         "pi": {
           "tokens": {
             "input": 242,
-            "output": 64753,
-            "cache_read": 36708095,
+            "output": 64989,
+            "cache_read": 36761095,
             "cache_write_5m": 0,
-            "cache_write_1h": 766387
+            "cache_write_1h": 766469
           },
-          "api_usd": 14.77,
+          "api_usd": 14.78,
           "unpriced_models": []
         }
       },
@@ -411,16 +411,16 @@
         }
       },
       "tokens": {
-        "input": 1809,
-        "output": 818269,
-        "cache_read": 148267332,
+        "input": 1810,
+        "output": 818506,
+        "cache_read": 148320332,
         "cache_write_5m": 5002962,
-        "cache_write_1h": 766387
+        "cache_write_1h": 766469
       },
       "models": [
         "claude-opus-5-5"
       ],
-      "api_usd": 77.17,
+      "api_usd": 77.19,
       "unpriced_models": []
     },
     {
@@ -446,13 +446,13 @@
         },
         "pi": {
           "tokens": {
-            "input": 393,
-            "output": 84915,
-            "cache_read": 59303425,
+            "input": 395,
+            "output": 87081,
+            "cache_read": 59764137,
             "cache_write_5m": 0,
-            "cache_write_1h": 327051
+            "cache_write_1h": 327753
           },
-          "api_usd": 16.18,
+          "api_usd": 16.32,
           "unpriced_models": []
         }
       },
@@ -501,17 +501,17 @@
         }
       },
       "tokens": {
-        "input": 1957,
-        "output": 1291310,
-        "cache_read": 151180484,
+        "input": 1959,
+        "output": 1293476,
+        "cache_read": 151641195,
         "cache_write_5m": 4928936,
-        "cache_write_1h": 327051
+        "cache_write_1h": 327753
       },
       "models": [
         "claude-haiku-5-5",
         "claude-opus-5-5"
       ],
-      "api_usd": 18.52,
+      "api_usd": 18.66,
       "unpriced_models": []
     },
     {
@@ -539,13 +539,13 @@
         },
         "pi": {
           "tokens": {
-            "input": 616,
-            "output": 121652,
-            "cache_read": 61005546,
+            "input": 648,
+            "output": 134039,
+            "cache_read": 67346763,
             "cache_write_5m": 0,
-            "cache_write_1h": 829379
+            "cache_write_1h": 844629
           },
-          "api_usd": 21.27,
+          "api_usd": 22.91,
           "unpriced_models": []
         }
       },
@@ -594,17 +594,120 @@
         }
       },
       "tokens": {
-        "input": 2780,
-        "output": 1231343,
-        "cache_read": 237986680,
+        "input": 2812,
+        "output": 1243730,
+        "cache_read": 244327897,
         "cache_write_5m": 11538975,
-        "cache_write_1h": 829379
+        "cache_write_1h": 844629
       },
       "models": [
         "<synthetic>",
         "claude-opus-5-5"
       ],
-      "api_usd": 136.57,
+      "api_usd": 138.2,
+      "unpriced_models": [
+        "<synthetic>"
+      ]
+    },
+    {
+      "workspace": "ss-ca-fastfood-wage",
+      "started": "2026-11-21T04:33:29+00:00",
+      "finished": "2026-11-23T01:38:11+00:00",
+      "complete": true,
+      "elapsed_hours": 45.1,
+      "human_gate_wait_hours": 2.9,
+      "logged_compute_minutes": 75.0,
+      "subagent_transcripts": 42,
+      "by_source": {
+        "subagents": {
+          "tokens": {
+            "input": 3344,
+            "output": 1685724,
+            "cache_read": 249974713,
+            "cache_write_5m": 11322546,
+            "cache_write_1h": 0
+          },
+          "api_usd": 140.34,
+          "unpriced_models": [
+            "<synthetic>"
+          ]
+        },
+        "pi": {
+          "tokens": {
+            "input": 664,
+            "output": 155266,
+            "cache_read": 88300613,
+            "cache_write_5m": 0,
+            "cache_write_1h": 2073547
+          },
+          "api_usd": 37.36,
+          "unpriced_models": [
+            "<synthetic>"
+          ]
+        }
+      },
+      "subagent_minutes_by_role": {
+        "econometrician": {
+          "runs": 1,
+          "minutes": 145.9,
+          "longest": 145.9,
+          "span_minutes": 548.3
+        },
+        "reviewer": {
+          "runs": 14,
+          "minutes": 78.8,
+          "longest": 10.7,
+          "span_minutes": 78.8
+        },
+        "scout": {
+          "runs": 8,
+          "minutes": 68.4,
+          "longest": 22.5,
+          "span_minutes": 68.4
+        },
+        "writer": {
+          "runs": 2,
+          "minutes": 42.8,
+          "longest": 32.8,
+          "span_minutes": 110.8
+        },
+        "figures-ra": {
+          "runs": 1,
+          "minutes": 33.8,
+          "longest": 33.8,
+          "span_minutes": 281.9
+        },
+        "replicator": {
+          "runs": 1,
+          "minutes": 28.0,
+          "longest": 28.0,
+          "span_minutes": 2113.1
+        },
+        "data-ra": {
+          "runs": 2,
+          "minutes": 27.2,
+          "longest": 14.0,
+          "span_minutes": 27.8
+        },
+        "designer": {
+          "runs": 4,
+          "minutes": 25.2,
+          "longest": 12.4,
+          "span_minutes": 27.5
+        }
+      },
+      "tokens": {
+        "input": 4008,
+        "output": 1840990,
+        "cache_read": 338275326,
+        "cache_write_5m": 11322546,
+        "cache_write_1h": 2073547
+      },
+      "models": [
+        "<synthetic>",
+        "claude-opus-5-5"
+      ],
+      "api_usd": 177.69,
       "unpriced_models": [
         "<synthetic>"
       ]

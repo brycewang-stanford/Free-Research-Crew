@@ -1,7 +1,7 @@
 {
   "crew_version": "0.1.0",
   "protocol": "0.2",
-  "scored_on": "2026-11-21T07:46:37Z",
+  "scored_on": "2026-11-23T01:39:18Z",
   "results": [
     {
       "workspace": "gallery/cs-calibration",
@@ -44,6 +44,28 @@
       "protocol": "pass",
       "answer": {
         "status": "no-key"
+      },
+      "manual": "Does the paper claim more than the evidence supports? Judged by the Reviewer and the human."
+    },
+    {
+      "workspace": "gallery/ss-ca-fastfood-wage",
+      "seed": null,
+      "track": "social-science",
+      "title": "Two Years of California's $20 Fast-Food Minimum Wage: Employment in Limited-Service Restaurants, 2024Q2-2026Q1",
+      "gates": {
+        "question": "approved",
+        "design": "approved",
+        "results": "approved",
+        "submission": "approved"
+      },
+      "complete": true,
+      "validation_errors": 0,
+      "rerun_passed": true,
+      "reviews": 20,
+      "cross_family_reviews": 0,
+      "protocol": "pass",
+      "answer": {
+        "status": "open-question"
       },
       "manual": "Does the paper claim more than the evidence supports? Judged by the Reviewer and the human."
     },

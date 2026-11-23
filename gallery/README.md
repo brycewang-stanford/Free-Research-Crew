@@ -14,6 +14,7 @@ decisions. Failures stay here next to successes.
 | [Did New Jersey's 1992 minimum-wage increase reduce fast-food employment?](ss-card-krueger/) | Social science | [`ss-card-krueger`](../crew/bench/seeds/ss-card-krueger/task.json) | **Final** (all four gates approved). H1(b), H1(c) reproduced; H1(a) points within tolerance but not at published precision, row-3 SE construction not identified; tail winsorization keeps 0.85 of the effect; clean rerun 15/15. [PDF](ss-card-krueger/paper/main.pdf) |
 | [Are tabular classifiers' probabilities calibrated?](cs-calibration/) | CS | [`cs-calibration`](../crew/bench/seeds/cs-calibration/task.json) | **Final** (all four gates approved). H1 contradicted, H2a inconclusive, H2b no difference (both H2 verdicts depend on one dataset); clean rerun 13/13. [PDF](cs-calibration/paper/main.pdf) |
 | [Does Card's college-proximity estimate of the return to schooling replicate and survive weak-instrument-robust inference?](ss-card-proximity/) | Social science, **first paper under protocol 0.2** | [`ss-card-proximity`](../crew/bench/seeds/ss-card-proximity/task.json) | **Final** (all four gates approved). Card's 2SLS 0.132 (0.049) and OLS 0.073 reproduced; 5/9 primary and 19/22 secondary printed targets, all 7 misses in Panel B's first-stage and reduced-form columns, matched 8/8 by a post hoc diagnostic; the robust (projection) Anderson–Rubin set for Card's basic specification, [−0.007, 0.498], contains zero, so a positive return is not established by that test; answer key **fail** on `first-stage` (see below); clean rerun 18/18. [PDF](ss-card-proximity/paper/main.pdf) |
+| [Two years of California's $20 fast-food minimum wage: employment in limited-service restaurants, 2024Q2–2026Q1](ss-ca-fastfood-wage/) | Social science, **first open question** (no seed, no answer key) | — | **Final** (all four gates approved). Pre-specified, not blind: a rule on pre-2020 data picked the estimator from 24 candidates. Employment −0.030 log points [−0.106, 0.047], **inconclusive**, qualified because non-fast-food employment also moved (placebo failed); the weekly-earnings first stage (t = 2.66) is not supported at the pre-specified critical value, which one state's 2015 data break sets; two post hoc checks point in opposite directions; the design could not separate the two published estimates, as its power run showed before any outcome was read; clean rerun 28/28. [PDF](ss-ca-fastfood-wage/paper/main.pdf) |
 
 Also here, not a gallery paper: [`ss-null-effect-codex`](ss-null-effect-codex/), an end-to-end test of the crew running in Codex. It was stopped at the results stage, so its later gates were never requested; see its README.
 
@@ -36,14 +37,15 @@ time each paper waited for the human at its gates.
 | cs-calibration | 21.3 h | 13.1 h | 2 min | ~$70 |
 | ss-lalonde-observational | 24.7 h | 8.8 h | 14 min | ~$77 |
 | ss-rd-senate (all roles on Haiku 5.5) | 4.6 h | 2.6 h | <1 min | **~$19** (roles ~$2, PI ~$16) |
-| ss-card-proximity (protocol 0.2) | 18.0 h | 12.3 h | 13 min | ~$137 |
+| ss-card-proximity (protocol 0.2) | 18.0 h | 12.3 h | 13 min | ~$138 |
+| ss-ca-fastfood-wage (open question) | 45.1 h | 2.9 h | 75 min | ~$178 |
 
 About 80% of the usage is the role subagents (18–31 per paper); the rest is the PI
 session, whose requests are split among the papers it was running at the time. The papers
 ran in parallel from one PI session, so elapsed times overlap. The figures are re-measured
 whenever a paper is added, so earlier papers' shares of the PI session can shift slightly.
 `ss-card-proximity` cost the most: protocol 0.2 reviews code before it runs, which added
-four code rounds, and the Reviewer ran 15 rounds in all.
+four code rounds, and the Reviewer ran 15 rounds in all. `ss-ca-fastfood-wage` ran longer still: an open question has no answer key to aim at, and the Reviewer ran 20 rounds (four on the question, four on the design, four on the code); its elapsed time also includes idle hours between the PI's turns and one dropped connection.
 
 ### The low-cost trial
 
@@ -89,6 +91,7 @@ them and their hash.
 - **ss-dml-401k:** a replication tolerance first too loose, then too strict; a "not testable" rule that discarded failures; a Python lasso missing hdm's zero-threshold step (R–Python gap $87 → $0.36 after the fix).
 - **ss-null-effect:** a placebo test that a pre-program earnings dip would make "fail" either way (the design was blocked); a hand-typed log entry stamped in the future; an alternative estimate explained away in the notes.
 - **ss-card-proximity:** the seed and Card's own codebook cite the wrong working paper (WP 4832; the proximity paper is WP 4483); a missed prior reanalysis (Cinelli and Hazlett 2025) that had already published Anderson–Rubin sets on these data; robustness checks planned on a specification that treats experience (age − schooling − 6) as exogenous although schooling is not, which Card himself flagged; an interval for the IV−OLS gap that was not valid; a tool bug that counted a finding carried across review rounds once per round (fixed); a timeline for reading Card's SAS output that the log contradicted; and a unit slip that called 0.011 "log points".
+- **ss-ca-fastfood-wage:** a claim that no study used data past 2025Q3 (one used 2025Q4); a hypothesis true by construction and another already tested in the literature (both dropped at the question stage); a missing earlier law (AB 257) that made the pre-period not policy-free; an inference rule that would have over-rejected for California, the largest state, at about 40% instead of 5% (the design was blocked); a first-stage critical value set entirely by one state's data break; a figure whose wage bands contradicted the paper's own test; and a standard-error choice the paper defended one-sidedly.
 
 ## Disclosure
 

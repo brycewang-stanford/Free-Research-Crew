@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Score crew workspaces against their bench seeds and write the scoreboard.
 
-For each workspace under gallery/ whose crew.json names a seed, this checks:
+For each workspace under gallery/ (a bench seed or an open question), this checks:
 
 - protocol: `validate --strict` passes, all four gates approved by a human,
   a passing clean rerun, and how many reviews ran cross-family;
 - answer: the seed's machine-checkable answer key, if it has one
-  (claims inside published bounds, or an interval that must contain zero).
+  (claims inside published bounds, or an interval that must contain zero);
+  `open-question` for a workspace with no seed, which has no key to check.
 
 Judgments a script cannot make (does the paper overclaim?) stay with the
 Reviewer and the human, and are listed as `manual` in the output.
@@ -79,7 +80,9 @@ def score(ws: Path) -> dict:
     replication = ws / "replication.json"
     rerun = crew.read_json(replication).get("passed") if replication.exists() else None
     key_path = KEYS / str(meta.get("seed")) / "answer.json"
-    if not key_path.exists():
+    if not meta.get("seed"):
+        answer = {"status": "open-question"}  # no seed, so no answer key exists
+    elif not key_path.exists():
         answer = {"status": "no-key"}
     elif gates["results"] != "approved":
         answer = {"status": "pending"}
@@ -106,10 +109,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     rows = []
     for ws in sorted(Path(args.gallery).iterdir()):
-        if (ws / "crew.json").exists() and crew.read_json(ws / "crew.json").get("seed"):
+        if (ws / "crew.json").exists():  # seeded tasks and open questions alike
             rows.append(score(ws.resolve()))
     for row in rows:
-        print(f"{row['seed']:<18} protocol={row['protocol']:<11} answer={row['answer']['status']:<8} "
+        name = Path(row["workspace"]).name
+        print(f"{name:<26} protocol={row['protocol']:<11} answer={row['answer']['status']:<13} "
               f"gates={sum(s == 'approved' for s in row['gates'].values())}/4 "
               f"reviews={row['reviews']} (cross-family {row['cross_family_reviews']})")
     crew.write_json(Path(args.out), {"crew_version": "0.1.0", "protocol": crew.PROTOCOL_VERSION,

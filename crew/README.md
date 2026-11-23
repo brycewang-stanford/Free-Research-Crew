@@ -117,9 +117,10 @@ scripts/usage.py <workspace>` reports what a project used.
 
 ## Limits
 
-- Eight seed papers have passed all four gates; see
-  [`gallery/`](../gallery/README.md). All eight are replications or synthetic tests
-  with a known answer; none yet asks an open question.
+- Nine papers have passed all four gates; see [`gallery/`](../gallery/README.md). Eight
+  are seed tasks (replications or synthetic tests with a known answer); the ninth,
+  `ss-ca-fastfood-wage`, asks an open question (California's $20 fast-food wage) with
+  no answer key, and its pre-specified answer is "inconclusive".
 - Cross-family review needs the Codex CLI and your consent to send the workspace to
   OpenAI; without it the Reviewer runs on the same model family in a fresh context.
 - Gate approval is guarded by a hook ([`hooks/guard.py`](hooks/guard.py)): an approve
@@ -128,11 +129,13 @@ scripts/usage.py <workspace>` reports what a project used.
   approve. The same hook keeps agents out of the bench answer keys. It narrows the
   agents to the honest path; a determined workaround (a script written to disk and run
   later) is still possible, so the rule in `PI.md` stays.
-- All eight gallery papers were written in Claude Code. The Codex adapter
+- All nine gallery papers were written in Claude Code. The Codex adapter
   ([`adapters/codex/`](adapters/codex/)) installs the same roles as Codex custom agents
   and the same guard; Codex loads them, but no paper has yet been run end to end in Codex.
 - Protocol 0.2's checks (code review before analysis, process macros, typed numbers)
   came after the first seven gallery papers, which were written under 0.1; for them the
   new rules are warnings. The eighth, `ss-card-proximity`, was written under 0.2: four
   code rounds, 15 review rounds in all, and every analysis run covered by a code review
-  except one label-only figure rerun the human approved.
+  except one label-only figure rerun the human approved. The ninth, also under 0.2, ran
+  20 review rounds; two report-only runs added after the last code round ran unreviewed
+  with the human's consent.
