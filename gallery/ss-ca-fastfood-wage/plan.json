@@ -384,9 +384,12 @@
       "note": "批准 results 门 (AskUserQuestion answer, 2026-11-21)"
     },
     "submission": {
-      "status": "requested",
+      "status": "approved",
       "requested_on": "2026-11-23T01:26:14Z",
-      "summary": "Final paper (41 pp): H1 not supported at the pre-specified critical value (set by Georgia's 2015 break; post hoc checks point both ways); H2 inconclusive, qualified by the failed non-fast-food placebo; H3 uninformative; S1/S2 inconclusive. paper-r3 pass; clean rerun 28/28; two unreviewed runs (D7, D8) with the human's consent."
+      "summary": "Final paper (41 pp): H1 not supported at the pre-specified critical value (set by Georgia's 2015 break; post hoc checks point both ways); H2 inconclusive, qualified by the failed non-fast-food placebo; H3 uninformative; S1/S2 inconclusive. paper-r3 pass; clean rerun 28/28; two unreviewed runs (D7, D8) with the human's consent.",
+      "decided_by": "Bryce Wang",
+      "decided_on": "2026-11-23T01:38:11Z",
+      "note": "批准 submission 门 (AskUserQuestion answer, 2026-11-23)"
     }
   }
 }

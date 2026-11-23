@@ -198,3 +198,4 @@
 {"time": "2026-11-21T16:30:43Z", "role": "replicator", "action": "rerun", "detail": "passed=True"}
 {"time": "2026-11-23T01:25:41Z", "role": "replicator", "action": "replicate", "detail": "rp-rerun-2 done: second clean rerun after describe (D8), crew.py rerun --setup (fresh .venv from code/requirements.txt), no --reuse-data; 28/28 runs reproduced, 4466 metrics matched (rtol 1e-6); 3109 s wall clock (15:38:54Z-16:30:43Z); posthoc D7 leave-one-out flags reproduced as expected; REPLICATION.md updated"}
 {"time": "2026-11-23T01:26:14Z", "role": "pi", "action": "gate-request", "detail": "submission"}
+{"time": "2026-11-23T01:38:12Z", "role": "pi", "action": "gate-approve", "detail": "submission Bryce Wang"}
