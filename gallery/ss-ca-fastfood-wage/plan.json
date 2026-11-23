@@ -331,7 +331,7 @@
       "id": "rv-paper",
       "title": "Review the paper (reviews/paper-r1)",
       "owner": "reviewer",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "rp-rerun",
@@ -343,7 +343,7 @@
       "id": "pi-submission-gate",
       "title": "Request and decide the submission gate",
       "owner": "pi",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "e-describe",
@@ -355,7 +355,7 @@
       "id": "rp-rerun-2",
       "title": "Clean rerun again after the describe run (replication.json must be newer than every run)",
       "owner": "replicator",
-      "status": "todo"
+      "status": "done"
     }
   ],
   "gates": {
@@ -384,7 +384,9 @@
       "note": "批准 results 门 (AskUserQuestion answer, 2026-11-21)"
     },
     "submission": {
-      "status": "pending"
+      "status": "requested",
+      "requested_on": "2026-11-23T01:26:14Z",
+      "summary": "Final paper (41 pp): H1 not supported at the pre-specified critical value (set by Georgia's 2015 break; post hoc checks point both ways); H2 inconclusive, qualified by the failed non-fast-food placebo; H3 uninformative; S1/S2 inconclusive. paper-r3 pass; clean rerun 28/28; two unreviewed runs (D7, D8) with the human's consent."
     }
   }
 }

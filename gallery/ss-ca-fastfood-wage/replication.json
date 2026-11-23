@@ -1,5 +1,5 @@
 {
-  "created": "2026-11-21T14:47:52Z",
+  "created": "2026-11-21T16:30:43Z",
   "passed": true,
   "rtol": 1e-06,
   "atol": 1e-09,
@@ -7,7 +7,7 @@
   "setup": {
     "command": "python3 -m venv .venv && .venv/bin/pip install -r code/requirements.txt",
     "exit_code": 0,
-    "output_tail": "r-0.12.1-py3-none-any.whl (8.3 kB)\nUsing cached fonttools-4.68.0-cp314-cp314-macosx_10_15_universal2.whl (3.1 MB)\nUsing cached formulaic-1.2.2-py3-none-any.whl (118 kB)\nUsing cached interface_meta-2.0.1-py3-none-any.whl (15 kB)\nUsing cached kiwisolver-1.5.1-cp314-cp314-macosx_11_0_arm64.whl (64 kB)\nUsing cached matplotlib-3.11.2-cp314-cp314-macosx_11_0_arm64.whl (9.3 MB)\nUsing cached narwhals-2.29.0-py3-none-any.whl (501 kB)\nUsing cached numpy-2.5.3-cp314-cp314-macosx_14_0_arm64.whl (5.4 MB)\nUsing cached packaging-26.3-py3-none-any.whl (129 kB)\nUsing cached pandas-3.0.5-cp314-cp314-macosx_11_0_arm64.whl (10.0 MB)\nUsing cached patsy-1.0.3-py2.py3-none-any.whl (233 kB)\nUsing cached pillow-13.0.0-cp314-cp314-macosx_11_0_arm64.whl (4.9 MB)\nUsing cached pyparsing-3.3.3-py3-none-any.whl (126 kB)\nUsing cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)\nUsing cached scipy-1.18.1-cp314-cp314-macosx_14_0_arm64.whl (20.5 MB)\nUsing cached statsmodels-0.15.0-cp314-cp314-macosx_11_0_arm64.whl (11.6 MB)\nUsing cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)\nUsing cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)\nUsing cached wrapt-2.5.2-cp314-cp314-macosx_11_0_arm64.whl (106 kB)\nInstalling collected packages: wrapt, tzdata, typing_extensions, pyparsing, pillow, packaging, numpy, narwhals, kiwisolver, interface_meta, fonttools, cycler, scipy, python-dateutil, patsy, contourpy, pandas, matplotlib, formulaic, statsmodels\n\nSuccessfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.68.0 formulaic-1.2.2 interface_meta-2.0.1 kiwisolver-1.5.1 matplotlib-3.11.2 narwhals-2.29.0 numpy-2.5.3 packaging-26.3 pandas-3.0.5 patsy-1.0.3 pillow-13.0.0 pyparsing-3.3.3 python-dateutil-4.0.0 scipy-1.18.1 statsmodels-0.15.0 typing_extensions-4.16.0 tzdata-2026.6 wrapt-2.5.2\n\n[notice] A new release of pip is available: 26.1.2 -> 26.3\n[notice] To update, run: /private/var/folders/bm/2cq1vtmd5wg6k0vdjfpvbmww0000gn/T/crew-rerun-w7o9rdfh/ws/.venv/bin/python3.14 -m pip install --upgrade pip\n"
+    "output_tail": "r-0.12.1-py3-none-any.whl (8.3 kB)\nUsing cached fonttools-4.68.0-cp314-cp314-macosx_10_15_universal2.whl (3.1 MB)\nUsing cached formulaic-1.2.2-py3-none-any.whl (118 kB)\nUsing cached interface_meta-2.0.1-py3-none-any.whl (15 kB)\nUsing cached kiwisolver-1.5.1-cp314-cp314-macosx_11_0_arm64.whl (64 kB)\nUsing cached matplotlib-3.11.2-cp314-cp314-macosx_11_0_arm64.whl (9.3 MB)\nUsing cached narwhals-2.29.0-py3-none-any.whl (501 kB)\nUsing cached numpy-2.5.3-cp314-cp314-macosx_14_0_arm64.whl (5.4 MB)\nUsing cached packaging-26.3-py3-none-any.whl (129 kB)\nUsing cached pandas-3.0.5-cp314-cp314-macosx_11_0_arm64.whl (10.0 MB)\nUsing cached patsy-1.0.3-py2.py3-none-any.whl (233 kB)\nUsing cached pillow-13.0.0-cp314-cp314-macosx_11_0_arm64.whl (4.9 MB)\nUsing cached pyparsing-3.3.3-py3-none-any.whl (126 kB)\nUsing cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)\nUsing cached scipy-1.18.1-cp314-cp314-macosx_14_0_arm64.whl (20.5 MB)\nUsing cached statsmodels-0.15.0-cp314-cp314-macosx_11_0_arm64.whl (11.6 MB)\nUsing cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)\nUsing cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)\nUsing cached wrapt-2.5.2-cp314-cp314-macosx_11_0_arm64.whl (106 kB)\nInstalling collected packages: wrapt, tzdata, typing_extensions, pyparsing, pillow, packaging, numpy, narwhals, kiwisolver, interface_meta, fonttools, cycler, scipy, python-dateutil, patsy, contourpy, pandas, matplotlib, formulaic, statsmodels\n\nSuccessfully installed contourpy-1.4.0 cycler-0.12.1 fonttools-4.68.0 formulaic-1.2.2 interface_meta-2.0.1 kiwisolver-1.5.1 matplotlib-3.11.2 narwhals-2.29.0 numpy-2.5.3 packaging-26.3 pandas-3.0.5 patsy-1.0.3 pillow-13.0.0 pyparsing-3.3.3 python-dateutil-4.0.0 scipy-1.18.1 statsmodels-0.15.0 typing_extensions-4.16.0 tzdata-2026.6 wrapt-2.5.2\n\n[notice] A new release of pip is available: 26.1.2 -> 26.3\n[notice] To update, run: /private/var/folders/bm/2cq1vtmd5wg6k0vdjfpvbmww0000gn/T/crew-rerun-eidyhjsw/ws/.venv/bin/python3.14 -m pip install --upgrade pip\n"
   },
   "env": {
     "crew_python": "3.14.6",
@@ -303,6 +303,17 @@
     {
       "run": "posthoc",
       "record_sha256": "8265c9d13f3dbd84ed53045ce8e082833e39f2113b75995e9bab29b7dc6447c1",
+      "exit_code": 0,
+      "env": {
+        "crew_python": "3.14.6",
+        "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+        "command_executable": "python3"
+      },
+      "status": "match"
+    },
+    {
+      "run": "describe",
+      "record_sha256": "8da38a653f1271023b8cd496d30a10e18395fe2b6e4e0145173e32b8d0b61168",
       "exit_code": 0,
       "env": {
         "crew_python": "3.14.6",

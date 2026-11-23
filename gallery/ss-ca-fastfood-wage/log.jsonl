@@ -195,3 +195,6 @@
 {"time": "2026-11-21T15:52:34Z", "role": "reviewer", "action": "review-recorded", "detail": "paper-r3 verdict=pass files=21"}
 {"time": "2026-11-21T15:53:04Z", "role": "pi", "action": "brief-archived", "detail": "writer 20261121T155304Z (paper-r3 P15(b))"}
 {"time": "2026-11-21T15:53:22Z", "role": "writer", "action": "paper-r3-fixes", "detail": "paper-r3 P15(b): D7 says no code review covered the post hoc run's code and results-r2 read the same file after the run; response appended; recompiled"}
+{"time": "2026-11-21T16:30:43Z", "role": "replicator", "action": "rerun", "detail": "passed=True"}
+{"time": "2026-11-23T01:25:41Z", "role": "replicator", "action": "replicate", "detail": "rp-rerun-2 done: second clean rerun after describe (D8), crew.py rerun --setup (fresh .venv from code/requirements.txt), no --reuse-data; 28/28 runs reproduced, 4466 metrics matched (rtol 1e-6); 3109 s wall clock (15:38:54Z-16:30:43Z); posthoc D7 leave-one-out flags reproduced as expected; REPLICATION.md updated"}
+{"time": "2026-11-23T01:26:14Z", "role": "pi", "action": "gate-request", "detail": "submission"}

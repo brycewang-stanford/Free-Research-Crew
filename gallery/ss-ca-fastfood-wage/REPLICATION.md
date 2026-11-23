@@ -1,20 +1,25 @@
 # Replication: ss-ca-fastfood-wage
 
 How to reproduce every number in `paper/main.pdf` from this workspace, and what happened
-when the Replicator did so. Result of the clean rerun of 2026-11-21: **passed, 27 of 27
-runs reproduced, all 4,416 recorded metrics matched** (`replication.json`, created
-2026-11-21T14:47:52Z). Written by the Replicator; the outcome section reports
+when the Replicator did so. Result of the latest clean rerun (2026-11-21): **passed, 28 of
+28 runs reproduced, all 4,466 recorded metrics matched** (`replication.json`, created
+2026-11-21T16:30:43Z). Written by the Replicator; the outcome section reports
 `replication.json`.
 
 ## 1. What was rerun
 
-Every run in the ledger (`runs/<id>/run.json`), 27 in all: the five data runs
+Every run in the ledger (`runs/<id>/run.json`), 28 in all: the five data runs
 (fetch-pop, fetch-prop99, fetch-data, prepare-data, prepare-state), the method check
 check-methods (`code/test_sclib.py`), the candidate selection (select) and the
 pre-period inference calibration (level-mde), the pre-specified post-period runs for
 H1-H3, the secondary, robustness and placebo runs, event-path and the verdict, the three
-figure runs, and the post hoc run posthoc (design deviation D7, run with `--unreviewed`;
-the latest run in the ledger, finished 2026-11-21T13:47:05Z). Nothing was skipped and
+figure runs, the post hoc run posthoc (design deviation D7, run with `--unreviewed`),
+and the descriptive run describe (deviation D8, added at the paper stage after paper-r1
+P3, run with `--unreviewed` with the human's agreement: pre- and post-period levels of
+employment, average weekly wage and establishments for California and the R50 and D20
+pools; the latest run in the ledger, finished 2026-11-21T15:37:41Z). describe was added
+after the first clean rerun, so the rerun was repeated (task rp-rerun-2). Nothing was
+skipped and
 `--reuse-data` was not used: every raw file was downloaded again from BLS, the Census
 Bureau and GitHub.
 
@@ -25,7 +30,7 @@ Bureau and GitHub.
 - **A fresh virtual environment built from `code/requirements.txt` alone.** `crew.py
   rerun --setup` created it inside the temporary copy of the workspace; the authors'
   `.venv` was not copied. The install (pip 26.1.2) exited 0, and `pip freeze` of the new
-  environment equals the 20 pinned lines of `code/requirements.txt` exactly (numpy 2.5.3,
+  environment (checked in the first rerun; the file has not changed since) equals the 20 pinned lines of `code/requirements.txt` exactly (numpy 2.5.3,
   scipy 1.18.1, pandas 3.0.5, statsmodels 0.15.0, matplotlib 3.11.2, wrapt 2.5.2, ...):
   nothing more and nothing missing. Nothing beyond the requirements file was needed.
 - Every run calls `python3 <script> [arg]` from the workspace root. In the rerun the fresh
@@ -37,7 +42,7 @@ Bureau and GitHub.
   `default_rng(20261121)`, both fixed in `code/test_sclib.py`. check-methods spreads its
   Monte Carlo over up to 8 worker processes (`min(8, os.cpu_count())`); on this 8-core
   machine the rerun used the same number of workers as the first run and its 1,218
-  metrics matched. No other run draws random numbers.
+  metrics matched in both reruns. No other run draws random numbers.
 - No R, Stata or LaTeX is needed for the runs; LaTeX is needed only to compile the paper.
 
 ```bash
@@ -66,11 +71,14 @@ derived files are git-ignored and nothing is redistributed. Network access is ne
 - **Derived**: `qcew_panel.csv` and `suppression_by_state_year.csv` (prepare-data),
   `state_panel.csv` and `state_panel_pre.csv` (prepare-state), in `data/derived/`.
 
-In the rerun, downloaded between about 14:13:35Z and 14:20:41Z on 2026-11-21, **every
-one of the 203 files in the manifest, raw and derived, was byte-identical to its
-recorded SHA-256**: no BLS file had been revised since the first retrieval earlier the
-same day. The data runs' metrics (file counts, bytes, rows and the Census SHA-256s)
-matched the ledger. A later rerun may find revised QCEW vintages; `fetch_data.py` then
+In the first rerun, downloaded between about 14:13:35Z and 14:20:41Z on 2026-11-21,
+**every one of the 203 files in the manifest, raw and derived, was byte-identical to its
+recorded SHA-256** (checked in the rerun's copy): no BLS file had been revised since the
+first retrieval earlier the same day. In the second rerun (from 15:38:54Z) the files
+were downloaded again and the data runs' metrics (file counts, total bytes and rows of
+the QCEW slices, the Census SHA-256s, the Prop 99 file's hashes) and every derived-panel
+metric matched the ledger; the copy was removed when the rerun ended, so the
+per-file SHA-256 check was not repeated. A later rerun may find revised QCEW vintages; `fetch_data.py` then
 prints a warning per file and fetch-data's `total_bytes` and the downstream metrics
 would no longer match. In that case `crew.py rerun --reuse-data` with the archived files
 of the first retrieval is the way to check the code, and the revision is a finding to
@@ -121,6 +129,7 @@ named in `runs/<id>/run.json` (`data/*_metrics.json` for the data runs,
 | 25 | fig-event | `python3 code/fig_event.py` | `paper/figures/fig_event.pdf`, `.caption.md` |
 | 26 | fig-placebo | `python3 code/fig_placebo.py` | `paper/figures/fig_placebo.pdf`, `.caption.md` |
 | 27 | posthoc | `python3 code/posthoc.py` | `runs/posthoc/georgia.csv` |
+| 28 | describe | `python3 code/describe.py` | `runs/describe/table.csv` |
 
 Then `crew.py numbers gallery/ss-ca-fastfood-wage` regenerates `paper/numbers.tex` and
 `paper/process.tex` from `claims.jsonl` and the ledger, and the paper compiles from
@@ -128,20 +137,21 @@ Then `crew.py numbers gallery/ss-ca-fastfood-wage` regenerates `paper/numbers.te
 
 ## 5. Expected time
 
-**About 35 minutes on an 8-core laptop; budget 30-75.** The whole rerun took **2,071 s
-(34 min 31 s) wall clock**, 14:13:21Z to 14:47:52Z, including the environment build
-(about 15 s with a warm pip cache) and the downloads (about 7 minutes for the 199 raw
-files, most of it the 196 QCEW slices fetched one at a time with a 0.3 s pause). One run
-dominates: check-methods, the Monte Carlo of `test_sclib.py`, which started at 14:21:02Z
-and took about 26 minutes in the rerun on 8 worker processes (10,401 s of CPU time for
-the whole rerun). When first recorded it took 4,110 s (68 min), on the same machine
-under heavier load from other sessions; the 1-minute load average was about 9-14 during
-this rerun, so neither figure is a quiet-machine time. Every other run takes a few
-seconds (level-mde about 8 s).
+**About 35-55 minutes on an 8-core laptop; budget 30-75.** The latest rerun took
+**3,109 s (51 min 49 s) wall clock**, 15:38:54Z to 16:30:43Z (11,535 s of CPU time);
+the first took 2,071 s (34 min 31 s), 14:13:21Z to 14:47:52Z (10,401 s of CPU time).
+Both include the environment build (about 15 s with a warm pip cache) and the downloads
+(about 7 minutes in the first rerun for the 199 raw files, most of it the 196 QCEW
+slices fetched one at a time with a 0.3 s pause). One run dominates: check-methods, the
+Monte Carlo of `test_sclib.py` on 8 worker processes, which took about 26 minutes in the
+first rerun. When first recorded it took 4,110 s (68 min). All three timings were on the
+same machine shared with other sessions (1-minute load average about 9-14 during the
+first rerun), so none is a quiet-machine time. Every other run takes a few seconds
+(level-mde about 8 s, describe about 1 s).
 
 ## 6. Outcome of the rerun
 
-**`replication.json`: PASSED, 27 of 27 runs reproduced** (created 2026-11-21T14:47:52Z;
+**`replication.json`: PASSED, 28 of 28 runs reproduced** (created 2026-11-21T16:30:43Z;
 rtol 1e-6, atol 1e-9, the protocol defaults; `reuse_data: false`; setup exit code 0).
 
 | Runs (in rerun order) | Status |
@@ -151,9 +161,10 @@ rtol 1e-6, atol 1e-9, the protocol defaults; `reuse_data: false`; setup exit cod
 | h1-wage, h2-emp, h3-years, anticip, sec-cemn, sec-dube | match |
 | rob-base-2023q4, rob-pre-ab257, rob-pool, rob-7225, rob-final-quarters | match |
 | plc-nonff, plc-722511, event-path, verdict | match |
-| fig-select, fig-event, fig-placebo, posthoc | match |
+| fig-select, fig-event, fig-placebo, posthoc, describe | match |
 
-Every run exited 0 and every one of the 4,416 recorded metrics matched within tolerance,
+Every run exited 0 and every one of the 4,466 recorded metrics (50 of them describe's)
+matched within tolerance,
 so **no metric failed to match** and there is no mismatch to explain. Notes:
 
 - The headline numbers therefore reproduce from a fresh environment and freshly
@@ -163,21 +174,31 @@ so **no metric failed to match** and there is no mismatch to explain. Notes:
   (`b_loo_*_changes_chi`, `b_loo_n_changing` = 10, `b_loo_changing_states` listing all
   ten L states, and the matching stdout line) are all set because a 1e-12 tolerance is
   applied to values stored at 10 significant digits. The rerun reproduces the same
-  flags, as `plan.json` design D7 states; no claim uses them. The rerun checks that the
+  flags in both reruns (posthoc matched: all ten `b_loo_*_changes_chi` = 1,
+  `b_loo_n_changing` = 10, `b_loo_changing_states` = `01,13,18,22,37,42,45,47,48,55`),
+  as `plan.json` design D7 states; no claim uses them. The rerun checks that the
   code is reproducible, not that it is right.
 - The rerun compares metrics, not output bytes. The regenerated figures, captions and CSV
   files in the temporary copy were not byte-compared with the workspace's copies; their
   runs' metrics matched.
-- `replication.json` is newer than every run record (latest: posthoc, finished
-  2026-11-21T13:47:05Z). After the rerun the SHA-256 of every `runs/<id>/run.json` still
+- `replication.json` is newer than every run record (latest: describe, finished
+  2026-11-21T15:37:41Z). After the rerun the SHA-256 of every `runs/<id>/run.json` still
   equals its `record_sha256` in `replication.json`, so no run was re-recorded while the
-  rerun was going on. The Writer and Reviewer edited `paper/`, `reviews/` and `plan.json`
-  during the rerun; no run reads those files, so that does not affect the result.
+  rerun was going on. The Writer, Reviewer and PI edited `paper/`, `reviews/` and
+  `plan.json` during the reruns; no run reads those files, so that does not affect the result.
 
 ## 7. Attempts and workarounds
 
-1. One attempt, 2026-11-21T14:13:21Z-14:47:52Z: passed, recorded in
-   `replication-history.jsonl` (27 of 27 reproduced, nothing not reproduced).
+1. First rerun (rp-rerun), 2026-11-21T14:13:21Z-14:47:52Z: passed, 27 of 27 runs
+   reproduced, nothing not reproduced.
+2. Second rerun (rp-rerun-2, after the describe run D8 was added at 15:37:41Z, which
+   made the first `replication.json` older than the latest run), 15:38:54Z-16:30:43Z,
+   same command, fresh environment and fresh downloads: passed, 28 of 28 reproduced,
+   nothing not reproduced. The Replicator's session dropped on a network error after
+   this rerun had finished and written its results; nothing was rerun afterwards.
+
+Both attempts are recorded in `replication-history.jsonl`; there were no failed
+attempts.
 
 Workarounds: none. No code, data, metric or tolerance was changed, nothing was installed
 beyond `code/requirements.txt`, and `--reuse-data` was not used.
