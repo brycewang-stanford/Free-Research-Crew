@@ -31,6 +31,8 @@
 
 <p align="center"><b>English</b> · <a href="README.md">简体中文</a></p>
 
+<p align="center">🌐 Online: <a href="https://brycewang-stanford.github.io/Free-Research-Crew/site/scoreboard.html">crew scoreboard</a> · <a href="https://brycewang-stanford.github.io/Free-Research-Crew/site/">skill catalog</a></p>
+
 
 <div align="center">
   <table>
@@ -379,7 +381,7 @@ python3 tools/build_starter_kits.py --install literature --dest ~/.claude/skills
 >
 > Maintainers: run `make check` before PRs (or the equivalent commands in [`CONTRIBUTING.md`](CONTRIBUTING.md)). `setup.sh` initializes top-level submodules first and then best-effort nested submodules declared by upstream repos, so one broken nested mapping does not block the whole checkout.
 >
-> Do not install every `skills/` submodule into one agent profile by default. Many upstream collections reuse the same skill names for different behavior, and name-based resolution can become undefined. Before combining collections, inspect [`catalog/collisions.json`](catalog/collisions.json) or serve the repo root and open [`site/collisions.html`](site/collisions.html).
+> Do not install every `skills/` submodule into one agent profile by default. Many upstream collections reuse the same skill names for different behavior, and name-based resolution can become undefined. Before combining collections, inspect [`catalog/collisions.json`](catalog/collisions.json) or open the [collision resolver](https://brycewang-stanford.github.io/Free-Research-Crew/site/collisions.html).
 >
 > 🧰 **Don't know where to start?** [`catalog/STARTER-KITS.md`](catalog/STARTER-KITS.md) picks **5 deep, safety-gated, collision-free skills for each research stage**, covering ideation, literature, reading, experiments, analysis, writing, figures, review, citations, grants, slides and life-science tools. Install a stage with `python3 tools/build_starter_kits.py --install literature --dest ~/.claude/skills`.
 >

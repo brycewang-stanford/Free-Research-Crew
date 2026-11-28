@@ -72,12 +72,13 @@ make catalog         # rebuilds catalog/skills.json + search-index.json + collis
 
 ## Deploy
 
-**GitHub Pages is not enabled for this repository yet**, so today the site is
-viewed locally with `make serve-site`; the deploy workflow fails until it is.
+The site is published with GitHub Pages at <https://brycewang-stanford.github.io/Free-Research-Crew/site/>, with the
+[crew scoreboard](https://brycewang-stanford.github.io/Free-Research-Crew/site/scoreboard.html) and the
+[collision resolver](https://brycewang-stanford.github.io/Free-Research-Crew/site/collisions.html) beside it.
 
-`.github/workflows/pages.yml` is ready to publish this directory on every push to
-`main` that touches `site/**` or the catalog JSON (or on manual dispatch). It
-bundles only `site/*`, the two generated catalog JSON files and
-`gallery/scoreboard.json` — no submodules, no large images — and serves the
-catalog at the Pages root via a redirect to `/site/`. Enable it once under
-**Settings → Pages → Source: GitHub Actions**.
+`.github/workflows/pages.yml` redeploys on every push to `main` that touches `site/**`,
+the catalog JSON or `gallery/scoreboard.json` (or on manual dispatch). It bundles only
+`site/*`, the two generated catalog JSON files and `gallery/scoreboard.json` — no
+submodules, no large images — and serves the catalog at the Pages root via a redirect to
+`/site/`. The repository setting it depends on is **Settings → Pages → Source: GitHub
+Actions**.

@@ -31,6 +31,8 @@
 
 <p align="center"><a href="README_EN.md">English</a> · <b>简体中文</b></p>
 
+<p align="center">🌐 在线浏览：<a href="https://brycewang-stanford.github.io/Free-Research-Crew/site/scoreboard.html">助研团成绩榜</a> · <a href="https://brycewang-stanford.github.io/Free-Research-Crew/site/">技能目录</a></p>
+
 
 <div align="center">
   <table>
@@ -383,7 +385,7 @@ cd Free-Research-Crew
 >
 > 选学术研究类技能时，多个包功能有重叠：默认从 [`skills/academic-research-skills`](skills/academic-research-skills)（重点推荐、star 最高）开始；用 **Codex** 而非 Claude Code 选 [`skills/academic-research-skills-codex`](skills/academic-research-skills-codex) 或 [`skills/codex-academic-skills`](skills/codex-academic-skills)；做**经济/金融**选 [`skills/franklee-academic-research-skills`](skills/franklee-academic-research-skills)；想要 **LaTeX/Beamer + R 的可 fork 学术工作流**选 [`skills/claude-code-my-workflow`](skills/claude-code-my-workflow)；做**实证社科**选 [`skills/empirical-research-skills`](skills/empirical-research-skills)。
 >
-> 多个子模块含有同名技能。把集合安装到 Claude Code、Codex 或其他 agent 前，优先按项目选择一两个集合，而不是全量导入；同名冲突清单见 [`catalog/collisions.json`](catalog/collisions.json) 和 [`site/collisions.html`](site/collisions.html)。
+> 多个子模块含有同名技能。把集合安装到 Claude Code、Codex 或其他 agent 前，优先按项目选择一两个集合，而不是全量导入；同名冲突清单见 [`catalog/collisions.json`](catalog/collisions.json) 和[在线冲突对照页](https://brycewang-stanford.github.io/Free-Research-Crew/site/collisions.html)。
 >
 > 想收录你的仓库？见 [CONTRIBUTING](CONTRIBUTING.md) —— 提一个 PR，在 `skills/`、`systems/`、`benchmarks/` 或 `lists/` 下添加子模块即可。
 

@@ -1,7 +1,7 @@
 {
-  "crew_version": "0.2.0",
+  "crew_version": "0.2.1",
   "protocol": "0.2",
-  "scored_on": "2026-11-28T18:33:45Z",
+  "scored_on": "2026-11-28T19:06:02Z",
   "results": [
     {
       "workspace": "gallery/cs-calibration",
