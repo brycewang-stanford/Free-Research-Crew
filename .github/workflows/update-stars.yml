@@ -32,6 +32,8 @@ jobs:
           if [ -n "$(git status --porcelain STARS.md README.md README_EN.md)" ]; then
             git add STARS.md README.md README_EN.md
             git commit -m "chore: refresh star counts [skip ci]"
+            # main moves often (gallery commits); replay this one commit on top of it
+            git pull --rebase origin main
             git push
           else
             echo "Star counts unchanged."

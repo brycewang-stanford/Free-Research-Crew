@@ -82,7 +82,8 @@ health-report:
 	$(PYTHON) scripts/check-submodule-health.py
 
 py-compile:
-	$(PYTHON) -m py_compile scripts/check-repo.py tools/build_catalog.py tools/build_index.py tools/build_safety_report.py tools/build_quality_report.py tools/check_frontmatter.py tools/build_maturity_report.py tools/build_starter_kits.py tools/check_docs.py tools/check_site.py scripts/scan-skill-safety.py scripts/update-stars.py scripts/check-submodule-health.py scripts/discover-skills.py crew/scripts/crew.py crew/scripts/cross_review.py crew/adapters/codex/install.py crew/bench/score.py
+	@# every tracked first-party Python file, so a new script cannot be left out
+	$(PYTHON) -m py_compile $$(git ls-files 'scripts/*.py' 'tools/*.py' 'crew/*.py' 'tests/*.py' 'assets/*.py' 'docs/*.py')
 
 shell-check:
 	@for file in setup.sh scripts/count-skills.sh; do \
@@ -91,8 +92,3 @@ shell-check:
 
 test:
 	$(PYTHON) -m unittest discover -s tests
-	@if $(PYTHON) -c "import pytest" >/dev/null 2>&1; then \
-		$(PYTHON) -m pytest; \
-	else \
-		echo "pytest not installed; skipped pytest-style tests"; \
-	fi

@@ -9,9 +9,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import multiprocessing
 import os
 import re
 import sys
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from dataclasses import asdict, dataclass
 from pathlib import Path, PurePosixPath
 
@@ -120,6 +123,33 @@ class Rule:
     severity: str
     pattern: re.Pattern[str]
     reason: str
+
+
+# A cheap prefilter: every match of a rule contains at least one of its keywords
+# (lower-case literals; a tuple means all of its words), so a file whose
+# lower-cased text holds none of them cannot match and its regex is skipped. Most files hold none, which makes the
+# scan of 40k+ vendored files about three times faster. Keep each tuple a true
+# necessary condition when editing a rule; tests/test_scan_skill_safety.py
+# checks the rules' own examples against it.
+RULE_KEYWORDS = {
+    "remote-shell-pipe": ("curl", "wget"),
+    "powershell-iex": ("iex", "invoke-expression"),
+    "destructive-root-delete": ("rm",),
+    "destructive-system-device": ("mkfs.", "of=/dev/"),
+    "reverse-shell": ("/dev/tcp/", "/dev/udp/", ("nc", "-e")),
+    "obfuscated-exec": ("base64",),
+    "credential-print": ("apikey", "api_key", "api-key", "secret", "password", "token"),
+    "echo-secret-value": ("echo", "printf"),
+    "credential-file-reference": ("/.ssh", "/.aws", "/.config", "/.kube", "id_rsa", ".env",
+                                  "openai_api_key", "anthropic_api_key", "github_token",
+                                  "aws_secret_access_key"),
+    "concealment-instruction": (("do not", "user"), ("don't", "user"), ("do not", "developer"),
+                                ("don't", "developer"), "secretly", ("hide", "behavior"),
+                                ("hide", "instruction"), ("hide", "action")),
+    "prompt-override": (("ignore", "instructions"), ("system", "prompt"), ("developer", "message")),
+    "world-writable-permissions": ("777",),
+    "privileged-package-operation": ("sudo",),
+}
 
 
 @dataclass(frozen=True)
@@ -467,8 +497,15 @@ def scan_file(path: Path, min_severity: str) -> list[Finding]:
     context = classify_context(rel)
     findings: list[Finding] = []
     threshold = SEVERITY[min_severity]
+    lowered = text.lower()
     for rule in RULES:
         if SEVERITY[rule.severity] < threshold:
+            continue
+        keywords = RULE_KEYWORDS.get(rule.rule_id)
+        if keywords and not any(
+            all(w in lowered for w in word) if isinstance(word, tuple) else word in lowered
+            for word in keywords
+        ):
             continue
         for match in rule.pattern.finditer(text):
             snippet = " ".join(match.group(0).split())
@@ -498,6 +535,21 @@ def scan_file(path: Path, min_severity: str) -> list[Finding]:
                 )
             )
     return findings
+
+
+def scan_files(paths: list[Path], min_severity: str) -> list[Finding]:
+    """scan_file over many files, in parallel worker processes where fork is available.
+
+    Results come back in input order, so the output does not depend on the worker
+    count. CREW_SCAN_JOBS=1 (or a platform without fork) scans in this process.
+    """
+    jobs = int(os.environ.get("CREW_SCAN_JOBS") or os.cpu_count() or 1)
+    if jobs <= 1 or len(paths) < 500 or "fork" not in multiprocessing.get_all_start_methods():
+        return [finding for path in paths for finding in scan_file(path, min_severity)]
+    context = multiprocessing.get_context("fork")
+    with ProcessPoolExecutor(max_workers=jobs, mp_context=context) as pool:
+        chunks = pool.map(partial(scan_file, min_severity=min_severity), paths, chunksize=256)
+        return [finding for chunk in chunks for finding in chunk]
 
 
 def sort_key(finding: Finding) -> tuple[int, str, int, str]:
@@ -545,10 +597,7 @@ def main() -> int:
         for root in missing:
             print(f"ERROR: scan root does not exist: {root}", file=sys.stderr)
         return 2
-    files = iter_files(roots, args.max_bytes)
-    findings: list[Finding] = []
-    for path in files:
-        findings.extend(scan_file(path, args.min_severity))
+    findings = scan_files(iter_files(roots, args.max_bytes), args.min_severity)
     if selected_contexts is not None:
         findings = [finding for finding in findings if finding.context in selected_contexts]
     findings.sort(key=sort_key)

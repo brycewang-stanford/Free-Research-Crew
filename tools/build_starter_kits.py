@@ -478,6 +478,9 @@ def main(argv: list[str] | None = None) -> int:
         print("ERROR: catalog/skills.json is missing; run python3 tools/build_catalog.py", file=sys.stderr)
         return 2
     catalog = json.loads(SKILLS_JSON.read_text(encoding="utf-8"))
+    if (args.install or args.install_role) and not any((ROOT / s["path"]).exists() for s in catalog["skills"]):
+        print("ERROR: no bundled skills are checked out; run ./setup.sh first", file=sys.stderr)
+        return 1
     kits = build_kits(catalog["skills"])
 
     if args.install and args.install_role:
@@ -485,6 +488,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.install or args.install_role:
         if args.dest is None:
             parser.error("--install and --install-role require --dest")
+        if JSON_PATH.exists() and render_json(kits) != JSON_PATH.read_text(encoding="utf-8"):
+            print("WARN: some bundled skills are not checked out, so this kit differs from "
+                  "catalog/STARTER-KITS.md; run ./setup.sh for the full kits", file=sys.stderr)
         kit = args.install or f"role:{args.install_role}"
         return install(kits, kit, args.dest, args.dry_run, args.force)
 

@@ -44,6 +44,23 @@ jobs:
       - name: Validate docs and static site
         run: make docs-check site-check site-js-check
 
+  oldest-python:
+    # The crew promises Python 3.9+; run the unit tests on the oldest supported version.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository metadata
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Set up Python 3.9
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+
+      - name: Run unit tests
+        run: make test
+
   catalog:
     runs-on: ubuntu-latest
     steps:
@@ -68,6 +85,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Validate repo metadata against the checked-out skills
+        # The metadata job has no submodules, so there the skill-count and catalog
+        # manifest checks see no SKILL.md files and pass vacuously. Run them here too.
+        run: make repo-check
 
       - name: Validate generated catalog
         run: make catalog-check

@@ -2,8 +2,9 @@
 """Refresh star counts for every bundled submodule and write STARS.md.
 
 Reads .gitmodules, queries the GitHub API for each repo's current star count,
-writes a sorted STARS.md leaderboard, and rewrites the Top 20 block between the
-TOP20 markers in README.md / README_EN.md. Uses $GITHUB_TOKEN if present to lift
+writes a sorted STARS.md leaderboard, rewrites the Top 20 block between the
+TOP20 markers in README.md / README_EN.md, and refreshes the "~N.Nk" counts the
+READMEs quote next to bundled repos elsewhere. Uses $GITHUB_TOKEN if present to lift
 the rate limit. Safe to run locally or in CI.
 """
 from __future__ import annotations
@@ -108,7 +109,36 @@ def render_top(rows: list[tuple[int, str, str]], lang: str, when: str) -> str:
     return "\n".join(lines)
 
 
+LINK_RE = re.compile(r"\]\(https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)\)")
+APPROX_RE = re.compile(r"~\d+(?:\.\d+)?k?(?![\w.])")
+
+
+def refresh_inline_counts(text: str, stars_by_slug: dict[str, int]) -> str:
+    """Rewrite the "~12.3k" approximations on lines that link a bundled repo.
+
+    Outside the Top-N block, the READMEs quote star counts by hand in tables and
+    featured blocks. A line is refreshed only when the first GitHub repo it links
+    is bundled and has a fresh count, and only its first "~N" token changes.
+    """
+    out = []
+    in_top = False
+    for line in text.split("\n"):
+        if TOP_START in line:
+            in_top = True
+        if not in_top:
+            link = LINK_RE.search(line)
+            stars = stars_by_slug.get(link.group(1).lower()) if link else None
+            if stars is not None:
+                head, tail = line[: link.end()], line[link.end():]
+                line = head + APPROX_RE.sub(f"~{fmt(stars)}", tail, count=1)
+        if TOP_END in line:
+            in_top = False
+        out.append(line)
+    return "\n".join(out)
+
+
 def update_readmes(rows: list[tuple[int, str, str]], when: str) -> None:
+    stars_by_slug = {slug.lower(): stars for stars, _, slug in rows if stars >= 0}
     for name, lang in READMES.items():
         path = ROOT / name
         if not path.exists():
@@ -118,8 +148,9 @@ def update_readmes(rows: list[tuple[int, str, str]], when: str) -> None:
             print(f"  ! {name}: no {TOP_START} block, skipped", file=sys.stderr)
             continue
         block = render_top(rows, lang, when)
-        path.write_text(TOP_RE.sub(lambda _: block, text, count=1), encoding="utf-8")
-        print(f"Updated Top {TOP_N} in {name}.")
+        text = TOP_RE.sub(lambda _: block, text, count=1)
+        path.write_text(refresh_inline_counts(text, stars_by_slug), encoding="utf-8")
+        print(f"Updated Top {TOP_N} and inline counts in {name}.")
 
 
 # A renamed or deleted repo fails one lookup; a rate limit or outage fails most

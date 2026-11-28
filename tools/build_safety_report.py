@@ -67,9 +67,7 @@ def collect_findings(roots: list[str], min_severity: str, max_bytes: int) -> lis
     if missing:
         missing_list = ", ".join(missing)
         raise FileNotFoundError(f"scan root does not exist: {missing_list}")
-    findings = []
-    for path in scan.iter_files(resolved, max_bytes):
-        findings.extend(scan.scan_file(path, min_severity))
+    findings = scan.scan_files(scan.iter_files(resolved, max_bytes), min_severity)
     findings.sort(key=scan.sort_key)
     return findings
 

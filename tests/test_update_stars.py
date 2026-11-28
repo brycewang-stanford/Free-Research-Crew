@@ -92,6 +92,25 @@ class ReadmeTopTests(unittest.TestCase):
         self.assertTrue(text.endswith("outro\n"))
         self.assertIn("[o/a](https://github.com/o/a)", text)
 
+    def test_refresh_inline_counts_touches_only_bundled_links(self) -> None:
+        text = "\n".join([
+            "| [O/A](https://github.com/O/A) 🧩 | ~1.2k | ~100 skills |",
+            "| ~7 tools | [o/b](https://github.com/o/b) | ~3.0k |",
+            "| [x/unbundled](https://github.com/x/unbundled) | ~9.9k |",
+            update_stars.TOP_START,
+            "| 1 | [o/a](https://github.com/o/a) | ~1.2k |",
+            update_stars.TOP_END,
+        ])
+        out = update_stars.refresh_inline_counts(text, {"o/a": 2500, "o/b": 40}).split("\n")
+
+        # Case-insensitive slug match; only the first count after the link changes.
+        self.assertEqual(out[0], "| [O/A](https://github.com/O/A) 🧩 | ~2.5k | ~100 skills |")
+        # A "~N" before the link is description text, not the count.
+        self.assertEqual(out[1], "| ~7 tools | [o/b](https://github.com/o/b) | ~40 |")
+        self.assertEqual(out[2], "| [x/unbundled](https://github.com/x/unbundled) | ~9.9k |")
+        # The Top-N block is rendered separately and left alone here.
+        self.assertEqual(out[4], "| 1 | [o/a](https://github.com/o/a) | ~1.2k |")
+
     def test_main_refuses_to_write_when_most_lookups_fail(self) -> None:
         # A rate limit makes every lookup return None; the leaderboard and the
         # README blocks must survive untouched and the run must fail.
