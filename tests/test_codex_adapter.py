@@ -7,8 +7,12 @@ import importlib.util
 import io
 import json
 import tempfile
-import tomllib
 import unittest
+
+try:  # Python 3.11+; the crew itself supports 3.9, so skip the TOML checks there
+    import tomllib
+except ModuleNotFoundError:  # pragma: no cover
+    tomllib = None
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,6 +33,7 @@ class CodexAdapterTest(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.home = Path(self.tmp.name)
 
+    @unittest.skipIf(tomllib is None, "tomllib needs Python 3.11+")
     def test_every_role_becomes_a_valid_custom_agent(self) -> None:
         self.assertEqual(run("--codex-home", str(self.home)), 0)
         for role in ROLES:

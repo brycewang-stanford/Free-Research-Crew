@@ -754,5 +754,145 @@ class ChangesAndNextTest(unittest.TestCase):
         self.assertIn("take open findings F1 to the human", " ".join(self.steps()))
 
 
+class RobustnessTest(unittest.TestCase):
+    """Failures found in the 2026-11-29 audit: crashes, silent gaps and miscounted facts."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.ws = Path(self.tmp.name) / "ws"
+        self.assertEqual(call("init", str(self.ws), "--track", "cs", "--title", "T")[0], 0)
+        self.h = CrewWorkspaceTest()
+        self.h.ws = self.ws
+
+    def test_a_missing_program_is_recorded_not_a_crash(self) -> None:
+        self.h.to_design()
+        code, out = call("run", str(self.ws), "--id", "prep", "--role", "data-ra", "--kind", "data-prep",
+                         "--", "no-such-program-xyz")
+        self.assertEqual(code, 1, out)
+        record = json.loads((self.ws / "runs" / "prep" / "run.json").read_text())
+        self.assertEqual(record["exit_code"], 127)
+        self.assertIn("could not start", (self.ws / "runs" / "prep" / "stderr.log").read_text())
+
+    def test_bad_metrics_json_is_recorded(self) -> None:
+        self.h.to_design()
+        (self.ws / "code" / "bad.py").write_text("open('metrics.json', 'w').write('{not json')\n")
+        code, out = call("run", str(self.ws), "--id", "prep", "--role", "data-ra", "--kind", "data-prep",
+                         "--metrics", "metrics.json", "--", sys.executable, "code/bad.py")
+        self.assertEqual(code, 1, out)
+        record = json.loads((self.ws / "runs" / "prep" / "run.json").read_text())
+        self.assertEqual(record["metrics"], {})
+        self.assertIn("not valid JSON", record["metrics_error"])
+
+    def test_invalid_metrics_path_does_not_supersede_the_run(self) -> None:
+        self.h.to_design()
+        self.h.run_main()
+        code, _ = call("run", str(self.ws), "--id", "main", "--role", "experimenter", "--kind", "analysis",
+                       "--code", "code/main.py", "--metrics", "/abs/m.json", "--replace",
+                       "--", sys.executable, "code/main.py")
+        self.assertEqual(code, 1)
+        self.assertNotIn("run-superseded", (self.ws / "log.jsonl").read_text())
+
+    def test_an_analysis_cannot_run_a_script_it_does_not_name(self) -> None:
+        self.h.to_design()
+        (self.ws / "code" / "a.py").write_text("print('reviewed')\n")
+        (self.ws / "code" / "b.py").write_text("print('never reviewed')\n")
+        write_review(self.ws, "code", 1, files_read=["code/a.py"])
+        self.assertEqual(call("review", str(self.ws), "code-r1")[0], 0)
+        code, out = call("run", str(self.ws), "--id", "main", "--role", "experimenter", "--kind", "analysis",
+                         "--code", "code/a.py", "--", sys.executable, "code/b.py")
+        self.assertEqual(code, 1)
+        self.assertIn("code/b.py", out)
+        self.assertFalse((self.ws / "runs" / "main").exists())
+
+    def test_rerun_copies_nested_folders_named_runs_and_survives_a_missing_program(self) -> None:
+        self.h.to_design()
+        (self.ws / "code" / "runs").mkdir()
+        (self.ws / "code" / "runs" / "helper.py").write_text("VALUE = 0.5\n")
+        (self.ws / "code" / "main.py").write_text(
+            "import json, sys\nsys.path.insert(0, 'code/runs')\nimport helper\n"
+            "json.dump({'acc': helper.VALUE}, open('metrics.json', 'w'))\n")
+        self.h.cover_code()
+        code, out = call("run", str(self.ws), "--id", "main", "--role", "experimenter", "--kind", "analysis",
+                         "--code", "code/main.py", "--code", "code/runs/helper.py", "--metrics", "metrics.json",
+                         "--", sys.executable, "code/main.py")
+        self.assertEqual(code, 0, out)
+        code, out = call("rerun", str(self.ws))
+        self.assertEqual(code, 0, out)
+        # a run whose program is gone in the fresh copy fails on the record instead of crashing
+        edit_json(self.ws / "runs" / "main" / "run.json", lambda r: r.update(command=["no-such-program-xyz"]))
+        code, out = call("rerun", str(self.ws))
+        self.assertEqual(code, 1, out)
+        report = json.loads((self.ws / "replication.json").read_text())
+        self.assertEqual((report["runs"][0]["status"], report["runs"][0]["exit_code"]), ("failed", 127))
+        self.assertEqual(len((self.ws / "replication-history.jsonl").read_text().splitlines()), 2)
+
+    def test_temporary_paths_in_the_program_and_other_spellings(self) -> None:
+        ws = self.ws.resolve()
+        for command in (["/tmp/venv/bin/python", "x.py"], ["python3", "/var/tmp/x"],
+                        ["python3", "../../../../../../../../tmp/x"]):
+            self.assertTrue(crew.temp_paths(command, ws), command)
+        self.assertEqual(crew.temp_paths(["python3", "code/main.py", "--out=data/x.csv"], ws), [])
+
+    def test_nocite_star_is_not_a_missing_key(self) -> None:
+        (self.ws / "paper" / "main.tex").write_text("\\nocite{*}\n")
+        self.assertFalse([e for e in crew.validate(self.ws)[0] if "cites *" in e])
+
+    def test_reviewer_models_are_collected_from_every_review(self) -> None:
+        a = write_review(self.ws, "question", 1, findings=[dict(CRITICAL, id="F1", severity="minor")])
+        b = write_review(self.ws, "question", 2)
+        edit_json(a, lambda r: r["reviewer"].update(model="gpt-x", independence="cross-family"))
+        edit_json(b, lambda r: r["reviewer"].update(model="claude-y"))
+        facts = {name: value for name, value, _ in crew.process_facts(self.ws)}
+        self.assertEqual(facts["CrewReviewerModels"], "claude-y, gpt-x")
+        self.assertEqual(facts["CrewReviewIndependence"], "cross-family, fresh-context")
+
+    def test_malformed_claims_and_tasks_are_errors_not_crashes(self) -> None:
+        edit_json(self.ws / "plan.json", lambda p: p.update(tasks=3))
+        with (self.ws / "claims.jsonl").open("a") as handle:
+            handle.write(json.dumps({"id": "c1", "kind": "citation", "text": "t", "support": [{"source": ["k"]}]}) + "\n")
+            handle.write(json.dumps({"id": "c2", "kind": "result", "text": "t", "support": [{"run": ["a"]}]}) + "\n")
+        errors = crew.validate(self.ws)[0]
+        self.assertIn("plan.json: tasks must be a list", errors)
+        self.assertTrue(any("support needs" in e for e in errors), errors)
+        self.assertEqual(call("status", str(self.ws))[0], 0)
+
+    def test_init_checks_the_seed(self) -> None:
+        base = Path(self.tmp.name)
+        code, out = call("init", str(base / "a"), "--track", "cs", "--title", "T", "--seed", "nope")
+        self.assertEqual(code, 1)
+        self.assertIn("known seeds", out)
+        code, out = call("init", str(base / "b"), "--track", "cs", "--title", "T", "--seed", "ss-dml-401k")
+        self.assertEqual(code, 1)
+        self.assertIn("social-science track", out)
+        self.assertEqual(call("init", str(base / "c"), "--track", "social-science", "--title", "T",
+                              "--seed", "ss-dml-401k")[0], 0)
+
+    def test_gates_are_requested_in_order_and_once(self) -> None:
+        code, out = call("gate", str(self.ws), "design", "request")
+        self.assertEqual(code, 1)
+        self.assertIn("'question' must be approved", out)
+        self.h.fill_plan()
+        write_review(self.ws, "question")
+        self.assertEqual(self.h.approve("question")[0], 0)
+        code, out = call("gate", str(self.ws), "question", "request")
+        self.assertEqual(code, 1)
+        self.assertIn("already approved", out)
+        self.assertEqual(call("gate", str(self.ws), "design", "request")[0], 0)
+
+
+class UsageAttributionTest(unittest.TestCase):
+    def test_a_workspace_is_not_mentioned_by_a_longer_name(self) -> None:
+        spec = importlib.util.spec_from_file_location("crew_usage", ROOT / "crew" / "scripts" / "usage.py")
+        usage = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(usage)
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = usage.Workspace(Path(tmp) / "ss-null-effect")
+            self.assertFalse(ws.mentioned_in("read gallery/ss-null-effect-codex/plan.json"))
+            self.assertFalse(ws.mentioned_in(f"{ws.path}-codex/plan.json"))
+            self.assertTrue(ws.mentioned_in("read gallery/ss-null-effect/plan.json"))
+            self.assertTrue(ws.mentioned_in(f"cd {ws.path} && ls"))
+
+
 if __name__ == "__main__":
     unittest.main()

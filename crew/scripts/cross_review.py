@@ -98,6 +98,11 @@ def main(argv: list[str] | None = None) -> int:
         authors = "an OpenAI model via Codex"
     track = crew.read_json(ws / "crew.json").get("track", "cs")
     out_dir = ws / "reviews" / f"{args.target}-r{args.round}"
+    existing = out_dir / "review.json"
+    if existing.is_file() and crew.read_json(existing).get("recorded"):
+        print(f"ERROR: review {args.target}-r{args.round} was already recorded; a review stamps the "
+              f"files it read once. Changed files need round {args.round + 1}.", file=sys.stderr)
+        return 1
     out_dir.mkdir(parents=True, exist_ok=True)
 
     prompt = build_prompt(ws, args.target, args.round, track, model, authors)
@@ -137,7 +142,9 @@ def main(argv: list[str] | None = None) -> int:
         reviewer.update(model=model, independence="cross-family", via=args.via)
         crew.write_json(record, review)
     errors, _ = crew.validate(ws)
-    own = [e for e in errors if f"reviews/{args.target}-r{args.round}" in e]
+    # its own record's errors, and a gap in this target's rounds (which `crew.py review` also refuses)
+    own = [e for e in errors if f"reviews/{args.target}-r{args.round}" in e
+           or e.startswith(f"reviews: target {args.target!r} is missing round")]
     for message in own:
         print(f"ERROR: {message}", file=sys.stderr)
     if not own:  # record it as `crew.py review` does: stamp the files it read, with their hashes

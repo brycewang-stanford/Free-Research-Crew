@@ -103,6 +103,45 @@ class GuardTest(unittest.TestCase):
         doc = {"file_path": "/r/README.md", "old_string": "a", "new_string": "keys live in answer-keys/"}
         self.assertIsNone(self.run_guard("Edit", doc, []))
 
+    def test_answer_keys_under_other_spellings_are_off_limits(self) -> None:
+        keys = "answer" + "-keys"  # spelled apart so this file's own tooling is not refused
+        for command in ("cat ANSWER-KEYS/x/answer.json", "cat answer?keys/*/answer.json",
+                        "ls answer*keys", "cat answer[-]keys/a.json"):
+            self.assertEqual(self.run_guard("Bash", {"command": command}, []), "deny", command)
+        self.assertEqual(self.run_guard("Glob", {"pattern": f"{keys}/**/*.json"}, []), "deny")
+        # Prose that merely mentions answer keys is not access to them.
+        self.assertIsNone(self.run_guard("Bash", {"command": 'git commit -m "hide the answer keys"'}, []))
+
+    def test_subagent_search_from_a_root_holding_the_keys_is_denied(self) -> None:
+        (self.tmp / ("answer" + "-keys")).mkdir()
+        (self.tmp / "gallery").mkdir()
+        sub = {"agent_id": "a1", "cwd": str(self.tmp)}
+        self.assertEqual(self.run_guard("Grep", {"pattern": "machine_check"}, [], **sub), "deny")
+        self.assertEqual(self.run_guard("Glob", {"pattern": "**/*.json", "path": str(self.tmp)}, [], **sub), "deny")
+        self.assertIsNone(self.run_guard("Grep", {"pattern": "x", "path": "gallery"}, [], **sub))
+        # The maintainer's main session may still search the repository.
+        self.assertIsNone(self.run_guard("Grep", {"pattern": "x"}, [], cwd=str(self.tmp)))
+
+    def test_hesitation_or_refusal_is_not_approval(self) -> None:
+        for text in ("I don't think we should approve the design gate yet",
+                     "先别批准设计门", "我觉得不应该批准设计", "approve the design gate? not yet",
+                     "wait, I need to approve the design gate later", "reject the design gate"):
+            self.assertEqual(self.run_guard("Bash", {"command": APPROVE_CMD}, [typed(text)]), "deny", text)
+        for text in ("没问题，批准设计门", "No objections, approve the design gate", "Design: approved. Thanks"):
+            self.assertIsNone(self.run_guard("Bash", {"command": APPROVE_CMD}, [typed(text)]), text)
+
+    def test_gate_is_read_from_the_command_position_not_the_path(self) -> None:
+        cmd = 'python3 crew/scripts/crew.py gate gallery/results-study submission approve --by "Ada"'
+        self.assertEqual(self.run_guard("Bash", {"command": cmd}, [typed("approve the results gate")]), "deny")
+        ok = 'python3 crew/scripts/crew.py gate gallery/ss-design-study question approve --by "Ada"'
+        self.assertIsNone(self.run_guard("Bash", {"command": ok}, [typed("I approve the question gate")]))
+
+    def test_the_word_question_alone_does_not_name_the_question_gate(self) -> None:
+        cmd = "python3 crew/scripts/crew.py gate gallery/x question approve"
+        entries = [typed("Quick question: approve the design gate")]
+        self.assertEqual(self.run_guard("Bash", {"command": cmd}, entries), "deny")
+        self.assertEqual(self.run_guard("Bash", {"command": cmd}, [typed("没问题，批准设计")]), "deny")
+
     def test_hook_files_are_wired(self) -> None:
         hooks = json.loads((ROOT / "crew" / "hooks" / "hooks.json").read_text())
         command = hooks["hooks"]["PreToolUse"][0]["hooks"][0]["command"]

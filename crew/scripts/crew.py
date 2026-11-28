@@ -52,8 +52,9 @@ MACRO_RE = re.compile(r"^[A-Za-z]+$")
 BIB_KEY_RE = re.compile(r"@\s*(\w+)\s*\{\s*([^,\s]+)\s*,")
 CITE_RE = re.compile(r"\\[A-Za-z]*cite[A-Za-z]*\*?(?:\[[^\]]*\])*\{([^}]*)\}")
 TEX_COMMENT_RE = re.compile(r"(?<!\\)%.*")
-TEMP_PREFIXES = tuple(sorted({"/tmp/", "/private/tmp/", "/var/folders/", "/private/var/folders/",
-                              tempfile.gettempdir().rstrip("/") + "/"}))
+TEMP_PREFIXES = tuple(sorted({"/tmp/", "/private/tmp/", "/var/tmp/", "/private/var/tmp/", "/var/folders/",
+                              "/private/var/folders/", tempfile.gettempdir().replace("\\", "/").rstrip("/") + "/"}))
+CODE_SUFFIXES = (".py", ".r", ".R", ".do", ".jl", ".sh", ".ipynb", ".m", ".sas", ".js", ".ts", ".rmd", ".Rmd", ".qmd")
 GENERATED_TEX = ("numbers.tex", "process.tex")
 SOURCE_METHODS = ("fetched-fulltext", "fetched-abstract", "doi-resolved")
 
@@ -79,6 +80,11 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def list_of(value: object) -> list:
+    """A JSON field that should be a list; anything else reads as empty (validate reports it)."""
+    return value if isinstance(value, list) else []
 
 
 def read_json(path: Path) -> object:
@@ -216,7 +222,7 @@ def cited_keys(ws: Path) -> dict[str, str]:
         for group in CITE_RE.findall(text):
             for key in group.split(","):
                 key = key.strip()
-                if key:
+                if key and key != "*":  # \nocite{*} lists the whole bibliography, not a key
                     found.setdefault(key, str(tex.relative_to(ws)))
     return found
 
@@ -242,13 +248,31 @@ def render_numbers(claims: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def temp_paths(command: list) -> list[str]:
-    """Arguments of a command that point into a temporary directory outside the workspace."""
+def temp_paths(command: list, ws: Path | None = None) -> list[str]:
+    """Arguments of a command (the program included) that point into a temporary
+    directory outside the workspace. $TMPDIR-style variables are expanded and relative
+    paths are resolved against the workspace."""
     found = []
-    for token in command[1:]:
-        for part in re.split(r"[\s=:,]", str(token)):
-            if part.startswith(TEMP_PREFIXES) or part in ("/tmp", "/private/tmp"):
+    for token in command:
+        for part in re.split(r"[\s=,;]|:(?!\\)", os.path.expandvars(str(token))):
+            if not part:
+                continue
+            path = part.replace("\\", "/")
+            if ws is not None and part.startswith(".."):
+                path = str((ws / part).resolve()).replace("\\", "/")
+            if path.startswith(TEMP_PREFIXES) or path.rstrip("/") in ("/tmp", "/private/tmp", "/var/tmp"):
                 found.append(part)
+    return found
+
+
+def executed_scripts(ws: Path, command: list) -> list[str]:
+    """Workspace code files a command names (the program or any argument), by relative path."""
+    found = []
+    for token in command:
+        for part in str(token).split("="):
+            target = inside(ws, part) if part.endswith(CODE_SUFFIXES) else None
+            if target is not None and target.is_file():
+                found.append(rel(ws, target))
     return found
 
 
@@ -336,17 +360,17 @@ def process_facts(ws: Path) -> list[tuple[str, object, str]]:
         target = review.get("target")
         if target in rounds and isinstance(review.get("round"), int):
             rounds[target] = max(rounds[target], review["round"])
+        reviewer = review.get("reviewer") if isinstance(review.get("reviewer"), dict) else {}
+        if reviewer.get("model"):
+            models.add(str(reviewer["model"]))
+        if reviewer.get("independence"):
+            independence.add(str(reviewer["independence"]))
         for finding in review.get("findings") or []:
             if isinstance(finding, dict) and finding.get("severity") in severity:
                 # a finding carried into later rounds keeps its id; count it once
                 distinct[(str(target), str(finding.get("id") or id(finding)))] = finding["severity"]
     for value in distinct.values():
         severity[value] += 1
-        reviewer = review.get("reviewer") if isinstance(review.get("reviewer"), dict) else {}
-        if reviewer.get("model"):
-            models.add(str(reviewer["model"]))
-        if reviewer.get("independence"):
-            independence.add(str(reviewer["independence"]))
     facts.append(("CrewReviewRounds", len(reviews), "review records in reviews/"))
     for target in REVIEW_TARGETS:
         facts.append((f"CrewRounds{target.capitalize()}", rounds[target], f"rounds of the {target} review"))
@@ -471,7 +495,9 @@ def validate(ws: Path, strict: bool = False) -> tuple[list[str], list[str]]:
                 errors.append(f"plan.json: design gate approved but design.{field} is empty")
 
     task_ids: set[str] = set()
-    for index, task in enumerate(plan.get("tasks") or []):
+    if plan.get("tasks") is not None and not isinstance(plan.get("tasks"), list):
+        errors.append("plan.json: tasks must be a list")
+    for index, task in enumerate(list_of(plan.get("tasks"))):
         label = f"plan.json: tasks[{index}]"
         if not isinstance(task, dict):
             errors.append(f"{label}: expected an object")
@@ -621,7 +647,9 @@ def validate(ws: Path, strict: bool = False) -> tuple[list[str], list[str]]:
         if kind == "citation":
             for item in support:
                 key = item.get("source") if isinstance(item, dict) else None
-                if key not in keys:
+                if not isinstance(key, str):
+                    errors.append(f"{label}: support needs {{\"source\": \"<bib key>\"}}, got {item!r}")
+                elif key not in keys:
                     errors.append(f"{label}: source {key!r} is not in refs.bib")
                 elif key not in verified:
                     errors.append(f"{label}: source {key!r} is not verified")
@@ -630,7 +658,7 @@ def validate(ws: Path, strict: bool = False) -> tuple[list[str], list[str]]:
         first_metric_value = None
         for position, item in enumerate(support):
             run_id = item.get("run") if isinstance(item, dict) else None
-            run = runs.get(run_id)
+            run = runs.get(run_id) if isinstance(run_id, str) else None
             if run is None:
                 errors.append(f"{label}: run {run_id!r} does not exist")
                 continue
@@ -792,7 +820,7 @@ def validate(ws: Path, strict: bool = False) -> tuple[list[str], list[str]]:
     if process_path.exists() and not process_fresh:
         warnings.append("paper/process.tex: out of date; run `crew.py numbers`")
     typed = hand_typed_numbers(ws, claims, runs)
-    open_tasks = [str(t.get("id")) for t in plan.get("tasks") or []
+    open_tasks = [str(t.get("id")) for t in list_of(plan.get("tasks"))
                   if isinstance(t, dict) and t.get("status") in ("todo", "doing")]
     stale_pdf = stale_paper_inputs(ws)
     submitting = "submission" in approved_at
@@ -869,6 +897,17 @@ def cmd_init(args: argparse.Namespace) -> int:
     if ws.exists() and any(ws.iterdir()):
         print(f"ERROR: {ws} already exists and is not empty", file=sys.stderr)
         return 1
+    if args.seed:
+        task_file = Path(__file__).resolve().parent.parent / "bench" / "seeds" / args.seed / "task.json"
+        if not task_file.is_file():
+            known = sorted(p.name for p in task_file.parent.parent.glob("*/task.json") for p in [p.parent])
+            print(f"ERROR: no bench seed {args.seed!r}; known seeds: {', '.join(known) or 'none'}",
+                  file=sys.stderr)
+            return 1
+        seed_track = read_json(task_file).get("track")
+        if seed_track and seed_track != args.track:
+            print(f"ERROR: seed {args.seed} is on the {seed_track} track, not {args.track}", file=sys.stderr)
+            return 1
     for sub in ("sources", "data", "runs", "code", "paper", "reviews", "briefs"):
         (ws / sub).mkdir(parents=True, exist_ok=True)
     meta = {"protocol": PROTOCOL_VERSION, "track": args.track, "title": args.title, "created": now()}
@@ -922,7 +961,7 @@ def cmd_status(args: argparse.Namespace) -> int:
         gate = plan.get("gates", {}).get(name, {})
         extra = f" by {gate['decided_by']} on {gate['decided_on']}" if gate.get("decided_by") else ""
         print(f"  {name:<11} {gate.get('status', '?')}{extra}")
-    tasks = plan.get("tasks") or []
+    tasks = list_of(plan.get("tasks"))
     if tasks:
         print("Tasks:")
         for task in tasks:
@@ -947,6 +986,14 @@ def cmd_gate(args: argparse.Namespace) -> int:
     gate = gates.setdefault(args.gate, {"status": "pending"})
     before = dict(gate)
     if args.action == "request":
+        if gate.get("status") == "approved":
+            print(f"ERROR: gate {args.gate!r} is already approved", file=sys.stderr)
+            return 1
+        for earlier in GATES[:GATES.index(args.gate)]:
+            if gates.get(earlier, {}).get("status") != "approved":
+                print(f"ERROR: gate {earlier!r} must be approved before {args.gate!r} is requested",
+                      file=sys.stderr)
+                return 1
         gate.update({"status": "requested", "requested_on": now(), "summary": args.note or ""})
     else:
         if not args.by:
@@ -1141,7 +1188,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         gate = read_json(ws / "plan.json").get("gates", {}).get("design", {})
         if gate.get("status") != "approved":
             sys.exit("ERROR: analysis runs are blocked until the design gate is approved")
-    temp = temp_paths(command)
+    temp = temp_paths(command, ws)
     if temp and protocol != "0.1":
         sys.exit(f"ERROR: the command uses temporary path(s) outside the workspace ({', '.join(temp)}); "
                  "copy what it needs into the workspace so a clean rerun can reproduce it")
@@ -1154,6 +1201,11 @@ def cmd_run(args: argparse.Namespace) -> int:
             if not code:
                 sys.exit("ERROR: name every script an analysis run executes with --code, so the code "
                          "review can be checked against it")
+            named = {item["path"] for item in code}
+            unnamed = [path for path in executed_scripts(ws, command) if path not in named]
+            if unnamed:
+                sys.exit(f"ERROR: the command runs {', '.join(unnamed)}, which --code does not name; name "
+                         "every script the run executes, so the code review is checked against it")
             reviewed, problem = code_review_covering(ws, code)
             if problem:
                 sys.exit(f"ERROR: {problem}. Ask the Reviewer for a code review round of the current "
@@ -1161,25 +1213,21 @@ def cmd_run(args: argparse.Namespace) -> int:
                          "(recorded and counted in paper/process.tex)")
             coverage = {"code_review": reviewed}
     inputs = hash_entries(ws, args.input, must_exist=True)
+    metrics_file = inside(ws, args.metrics) if args.metrics else None
+    if args.metrics and metrics_file is None:
+        sys.exit("ERROR: --metrics must be a relative path inside the workspace")
     if run_dir.exists() and (run_dir / "run.json").exists():
         archived = archive_run(ws, run_dir)
         append_log(ws, args.role, "run-superseded", f"{args.id} archived to {archived}")
     run_dir.mkdir(parents=True, exist_ok=True)
-    metrics_file = inside(ws, args.metrics) if args.metrics else None
-    if args.metrics and metrics_file is None:
-        sys.exit("ERROR: --metrics must be a relative path inside the workspace")
     if metrics_file is not None and metrics_file.exists():
         metrics_file.unlink()  # never record metrics left over from an earlier run
     started = now()
     with (run_dir / "stdout.log").open("w", encoding="utf-8") as out, \
             (run_dir / "stderr.log").open("w", encoding="utf-8") as err:
-        completed = subprocess.run(command, cwd=ws, stdout=out, stderr=err, check=False)
+        returncode = run_command(command, ws, out, err)
     finished = now()
-    metrics: dict = {}
-    if metrics_file is not None and metrics_file.is_file():
-        loaded = read_json(metrics_file)
-        if isinstance(loaded, dict):
-            metrics = loaded
+    metrics, metrics_error = load_metrics(metrics_file)
     outputs = hash_entries(ws, args.output + ([args.metrics] if args.metrics else []), must_exist=False)
     write_json(run_dir / "run.json", {
         "id": args.id,
@@ -1188,20 +1236,44 @@ def cmd_run(args: argparse.Namespace) -> int:
         "command": command,
         "started": started,
         "finished": finished,
-        "exit_code": completed.returncode,
+        "exit_code": returncode,
         "code": code,
         "inputs": inputs,
         "outputs": outputs,
         "metrics": metrics,
         "metrics_file": args.metrics or None,
+        **({"metrics_error": metrics_error} if metrics_error else {}),
         "env": command_env(ws, command),
         **coverage,
     })
     if coverage.get("unreviewed"):
         append_log(ws, args.role, "run-unreviewed", f"{args.id}: {coverage['unreviewed']}")
-    append_log(ws, args.role, "run", f"{args.id} exit={completed.returncode}")
-    print(f"Run {args.id}: exit code {completed.returncode}, {len(metrics)} metric(s) recorded")
-    return 0 if completed.returncode == 0 else 1
+    append_log(ws, args.role, "run", f"{args.id} exit={returncode}")
+    note = f"; metrics not read: {metrics_error}" if metrics_error else ""
+    print(f"Run {args.id}: exit code {returncode}, {len(metrics)} metric(s) recorded{note}")
+    return 0 if returncode == 0 and not metrics_error else 1
+
+
+def run_command(command: list[str], cwd: Path, out, err) -> int:
+    """Run a recorded command; a program that cannot start is exit code 127, as in a shell."""
+    try:
+        return subprocess.run(command, cwd=cwd, stdout=out, stderr=err, check=False).returncode
+    except OSError as exc:
+        err.write(f"crew.py: could not start {command[0]!r}: {exc}\n")
+        return 127
+
+
+def load_metrics(metrics_file: Path | None) -> tuple[dict, str | None]:
+    """The run's metrics, or ({}, reason) when the file is missing, unreadable or not an object."""
+    if metrics_file is None or not metrics_file.is_file():
+        return {}, None
+    try:
+        loaded = json.loads(metrics_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return {}, f"{metrics_file.name} is not valid JSON ({exc})"
+    if not isinstance(loaded, dict):
+        return {}, f"{metrics_file.name} is not a JSON object"
+    return loaded, None
 
 
 def same_value(old: object, new: object, rtol: float, atol: float) -> bool:
@@ -1268,10 +1340,14 @@ def cmd_rerun(args: argparse.Namespace) -> int:
     results, passed = [], True
     with tempfile.TemporaryDirectory(prefix="crew-rerun-") as tmp:
         copy = Path(tmp) / "ws"
-        skip = ["runs", "replication.json", "replication-history.jsonl"]
-        if args.setup:  # a fresh environment: do not carry the author's over
-            skip += [".venv", "venv", "__pycache__"]
-        shutil.copytree(ws, copy, symlinks=True, ignore=shutil.ignore_patterns(*skip))
+        top_skip = {"runs", "replication.json", "replication-history.jsonl"}  # the ledger, at the top only
+        any_skip = {".venv", "venv", "__pycache__"} if args.setup else set()  # a fresh environment
+
+        def ignore(directory: str, names: list[str]) -> set[str]:
+            skip = any_skip | (top_skip if Path(directory) == ws else set())
+            return {name for name in names if name in skip}
+
+        shutil.copytree(ws, copy, symlinks=True, ignore=ignore)
         setup = None
         run_env = dict(os.environ)
         if args.setup:  # the fresh environment comes first on PATH, as if activated
@@ -1301,23 +1377,27 @@ def cmd_rerun(args: argparse.Namespace) -> int:
             (copy / "runs" / str(run.get("id"))).mkdir(parents=True, exist_ok=True)
             # a path into the original workspace (an author's .venv/bin/python, say) points into the copy
             command = [str(t).replace(str(ws), str(copy)) for t in run.get("command") or ["false"]]
-            completed = subprocess.run(
-                command, cwd=copy, check=False, env=run_env,
-                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-            )
-            entry["exit_code"] = completed.returncode
+            try:
+                completed = subprocess.run(
+                    command, cwd=copy, check=False, env=run_env,
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                )
+                returncode, output = completed.returncode, completed.stdout
+            except OSError as exc:  # the program is missing in the fresh environment
+                returncode, output = 127, f"crew.py: could not start {command[0]!r}: {exc}"
+            entry["exit_code"] = returncode
             entry["env"] = command_env(copy, run.get("command") or [])
-            if completed.returncode != 0:
+            if returncode != 0:
                 entry["status"] = "failed"
-                entry["output_tail"] = completed.stdout[-2000:]
+                entry["output_tail"] = output[-2000:]
             elif not run.get("metrics"):
                 entry["status"] = "ran"  # nothing to compare (for example a data-prep run)
             elif not metrics_path:
                 entry["status"] = "no-metrics-file"
             else:
                 target = inside(copy, metrics_path)
-                new = read_json(target) if target is not None and target.is_file() else None
-                if not isinstance(new, dict):
+                new, problem = load_metrics(target) if target is not None and target.is_file() else (None, None)
+                if new is None or problem:
                     entry["status"] = "no-metrics-file"
                 else:
                     diffs = {
@@ -1510,7 +1590,7 @@ def next_actions(ws: Path) -> list[str]:
         out.append(f"the human rejected the {stage} gate: act on their note, then review and request it again")
     runs, _ = read_runs(ws)
     analysis = [r for r in runs.values() if r.get("kind") == "analysis"]
-    tasks = [t for t in plan.get("tasks") or [] if isinstance(t, dict) and t.get("status") in ("todo", "doing")]
+    tasks = [t for t in list_of(plan.get("tasks")) if isinstance(t, dict) and t.get("status") in ("todo", "doing")]
     reviews = {t: reviews_of(ws, t) for t in REVIEW_TARGETS}
     ready = True
     for group in STAGE_TARGETS[stage]:

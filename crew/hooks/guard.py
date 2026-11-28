@@ -10,10 +10,13 @@ Two rules the protocol used to leave to the agents' goodwill:
    names the gate (or "all gates") and says approve, a `/crew:gate ... approve`
    command, or an AskUserQuestion answer that starts with "Approve" to a question
    naming the gate. Subagents can never approve.
-2. **Agents never read answer keys.** Any tool call that names `answer-keys/` is refused.
+2. **Agents never read answer keys.** Any tool call that names `answer-keys/` (in any
+   letter case or shell-glob spelling) is refused, and so is a subagent's Grep or Glob
+   over a tree whose top holds it.
 
 What it cannot stop: a command that hides its intent (for example a script written
-to disk and run later) or a human typing an approval without reading. It narrows the
+to disk and run later, or a recursive shell `grep` from the repository root) or a human
+typing an approval without reading. It narrows the
 agent's options to the honest path; it is not a sandbox.
 
 In Codex the human's latest message comes from a UserPromptSubmit hook that runs this
@@ -30,24 +33,38 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import sys
 from pathlib import Path
 
 GATES = ("question", "design", "results", "submission")
-GATE_WORDS = {
-    "question": ("question", "问题"),
-    "design": ("design", "设计"),
-    "results": ("results", "result", "结果"),
-    "submission": ("submission", "submit", "投稿", "提交"),
+# How the human names a gate. "question" alone is too common in chat ("quick question:",
+# 没问题) to count, so the question gate must be named as a gate or by its full name.
+GATE_NAMES = {
+    "question": re.compile(r"\bquestion\s+gate\b|\bgate[\s:=-]+question\b|\bresearch\s+question\b"
+                           r"|\bquestion\s+approve|问题(?:关卡|门)|研究问题|开题", re.IGNORECASE),
+    "design": re.compile(r"\bdesign\b|设计", re.IGNORECASE),
+    "results": re.compile(r"\bresults?\b|结果", re.IGNORECASE),
+    "submission": re.compile(r"\bsubmission\b|\bsubmit\b|投稿|提交", re.IGNORECASE),
 }
-ALL_WORDS = ("all gates", "every gate", "all four", "全部", "所有")
+ALL_RE = re.compile(r"\ball\s+(?:four\s+)?gates\b|\bevery\s+gate\b|\ball\s+four\b|全部|所有", re.IGNORECASE)
 APPROVE_RE = re.compile(r"\b(approve[sd]?|approving|lgtm)\b|批准|同意|通过", re.IGNORECASE)
-NEGATION_RE = re.compile(r"\b(do not|don't|not|never|reject\w*)\s+(yet\s+)?approv|不批准|不同意|不通过|驳回|拒绝", re.IGNORECASE)
+# A negation earlier in the same clause as the approve word ("I don't think we should approve").
+CLAUSE_NEGATION_RE = re.compile(
+    r"\b(not|no|never|don'?t|do\s+not|won'?t|shouldn'?t|can'?t|cannot|wouldn'?t)\b|n't\b|不|别|没|未|勿",
+    re.IGNORECASE)
+# Anywhere in the message, these withhold approval.
+WITHHOLD_RE = re.compile(
+    r"\breject\w*|\bnot\s+yet\b|\bhold\s+off\b|\bwait\b|驳回|拒绝|先别|暂不|暂时不|等等"
+    r"|不批准|别批准|不要批准|不同意|不通过|还不能|不能批准", re.IGNORECASE)
+CLAUSE_SPLIT_RE = re.compile(r"[,.;!?\n，。；！？、:：]+")
 GATE_CMD_RE = re.compile(
     r"\bgate\b[^\n;&|]*?\b(question|design|results|submission)\b[^\n;&|]*?\bapprove\b",
     re.IGNORECASE,
 )
-KEYS_RE = re.compile(r"answer-keys")
+# The keys directory under any spelling a shell glob or a case-insensitive file
+# system (macOS) accepts: Answer-Keys, answer?keys, answer*keys, answer[-]keys.
+KEYS_RE = re.compile(r"answer(?:[-?*]|\[[^\]]*\])+keys", re.IGNORECASE)
 
 
 def deny(reason: str) -> None:
@@ -215,8 +232,43 @@ def is_codex(event: dict) -> bool:
     # Codex adds turn_id to tool hooks; Claude Code does not
     return "turn_id" in event
 
+OPTIONS_WITH_VALUE = {"--by", "--note"}
+
+
 def gates_in_command(command: str) -> set[str]:
-    return {m.group(1).lower() for m in GATE_CMD_RE.finditer(command)}
+    """Gates a shell command approves: `... gate <ws> <gate> approve`, read by position.
+
+    Reading the arguments by position keeps a workspace path such as
+    gallery/results-study from being taken for the gate. A command the parser cannot
+    read falls back to a loose pattern, so odd quoting never hides an approval.
+    """
+    found: set[str] = set()
+    parsed = False
+    for segment in re.split(r"[\n;&|]+", command):
+        try:
+            tokens = shlex.split(segment)
+        except ValueError:
+            continue
+        for i, token in enumerate(tokens):
+            if token != "gate":
+                continue
+            positional, skip = [], False
+            for arg in tokens[i + 1:]:
+                if skip:
+                    skip = False
+                elif arg in OPTIONS_WITH_VALUE:
+                    skip = True
+                elif not arg.startswith("-"):
+                    positional.append(arg)
+            if len(positional) < 2:
+                continue
+            parsed = True
+            if len(positional) >= 3 and positional[2].lower() == "approve":
+                gate = positional[1].lower()
+                found.update({gate} if gate in GATES else set(GATES))
+    if not parsed:
+        found = {m.group(1).lower() for m in GATE_CMD_RE.finditer(command)}
+    return found
 
 
 def approved_gates(plan_text: str) -> set[str]:
@@ -288,8 +340,19 @@ def last_human_input(transcript: Path):
 
 
 def names_gate(text: str, gate: str) -> bool:
-    low = text.lower()
-    return any(w in low for w in GATE_WORDS[gate]) or any(w in low for w in ALL_WORDS)
+    return bool(GATE_NAMES[gate].search(text) or ALL_RE.search(text))
+
+
+def approves(text: str) -> bool:
+    """True when some clause approves with no negation before its approve word, and
+    nothing in the message withholds approval ("not yet", "wait", 先别 …)."""
+    if WITHHOLD_RE.search(text):
+        return False
+    for clause in CLAUSE_SPLIT_RE.split(text):
+        match = APPROVE_RE.search(clause)
+        if match and not CLAUSE_NEGATION_RE.search(clause[: match.start()]):
+            return True
+    return False
 
 
 def human_approved(evidence, gate: str) -> bool:
@@ -297,7 +360,7 @@ def human_approved(evidence, gate: str) -> bool:
         return False
     kind, value = evidence
     if kind == "text":
-        return bool(APPROVE_RE.search(value)) and not NEGATION_RE.search(value) and names_gate(value, gate)
+        return approves(value) and names_gate(value, gate)
     for question, answer in value.items():
         answer = str(answer).strip().lower()
         if answer.startswith(("approve", "批准", "同意", "通过")) and names_gate(str(question), gate):
@@ -336,16 +399,37 @@ def check_gates(event: dict, gates: set[str]) -> None:
 KEY_FIELDS = ("command", "file_path", "notebook_path", "path", "glob")
 
 
-def check_keys(tool: str, tool_input: dict) -> None:
-    # Only what the tool will touch: a shell command or a target path. Text being written
-    # (a document that mentions the directory) is not access to the keys.
+KEYS_DENIED = ("Refused: answer-keys/ holds the bench's hidden answer keys. Crew agents never read, "
+               "search or list them; scoring is done by crew/bench/score.py after the results gate.")
+
+
+def search_covers_keys(tool: str, tool_input: dict, cwd: str) -> bool:
+    """True when a Grep or Glob would search a tree whose top holds the keys directory."""
+    if tool not in ("Grep", "Glob"):
+        return False
+    root = Path(str(tool_input.get("path") or cwd or "."))
+    if not root.is_absolute():
+        root = Path(cwd or ".") / root
+    try:
+        return (root / "answer-keys").is_dir()
+    except OSError:
+        return False
+
+
+def check_keys(tool: str, tool_input: dict, event: dict | None = None) -> None:
+    # Only what the tool will touch: a shell command, a target path or a file pattern.
+    # Text being written (a document that mentions the directory) is not access to the keys.
     if tool == "apply_patch":  # the patch body is text being written; only its file paths count
         blob = "\n".join(patch_paths(str(tool_input.get("command", ""))))
     else:
-        blob = "\n".join(str(tool_input.get(field, "")) for field in KEY_FIELDS)
+        fields = KEY_FIELDS + (("pattern",) if tool == "Glob" else ())
+        blob = "\n".join(str(tool_input.get(field, "")) for field in fields)
     if KEYS_RE.search(blob):
-        deny("Refused: answer-keys/ holds the bench's hidden answer keys. Crew agents never read, "
-             "search or list them; scoring is done by crew/bench/score.py after the results gate.")
+        deny(KEYS_DENIED)
+    # A subagent's search from the repository root would read the keys without naming them.
+    event = event or {}
+    if event.get("agent_id") and search_covers_keys(tool, tool_input, str(event.get("cwd", ""))):
+        deny(KEYS_DENIED + " Give the search a `path` inside your workspace, not the repository root.")
 
 
 def main() -> None:
@@ -367,7 +451,7 @@ def main() -> None:
         sys.exit(0)
     if isinstance(tool_input.get("command"), list):  # some Codex shells pass argv
         tool_input = {**tool_input, "command": " ".join(map(str, tool_input["command"]))}
-    check_keys(tool, tool_input)
+    check_keys(tool, tool_input, event)
     if tool == "Bash":
         check_gates(event, gates_in_command(str(tool_input.get("command", ""))))
     elif tool == "apply_patch":

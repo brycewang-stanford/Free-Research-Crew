@@ -5,8 +5,10 @@ Reads the Claude Code transcripts on this machine (~/.claude/projects) and the
 workspace's own log, so it works only where the crew actually ran.
 
 Attribution:
-- A subagent transcript belongs to a workspace when its working directory is inside
-  the workspace or its first message names the workspace path.
+- A subagent transcript belongs to a workspace when its first message names the
+  workspace and it started while the workspace was active (between its first and last
+  log entry, give or take 10 minutes), so later maintenance or audit agents that read a
+  finished workspace are not counted.
 - In a PI session (one whose shell commands ran `crew.py init` or `crew.py gate` on
   the workspace), an API request that names one or more
   workspaces is split evenly among them. A request that names none is split evenly
@@ -37,7 +39,7 @@ import json
 import re
 import sys
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 # USD per million tokens: input, output, cache read, 5-minute cache write, 1-hour cache write.
@@ -50,6 +52,7 @@ PRICES = {
 PRICES_AS_OF = "2026-11-03"
 BRIEF_ROLE = re.compile(r"briefs/\d{8}T\d{6}Z-([a-z-]+)\.md")
 IDLE_CAP_SECONDS = 300
+SUBAGENT_SLACK = timedelta(minutes=10)
 PI_ACTION = re.compile(r"crew\.py[\"']?\s+(init|gate)\s")
 TOKEN_FIELDS = ("input", "output", "cache_read", "cache_write_5m", "cache_write_1h")
 
@@ -145,10 +148,14 @@ class Workspace:
         self.role_minutes: dict[str, list[tuple[float, float]]] = defaultdict(list)  # (busy, span)
 
     def mentioned_in(self, text: str) -> bool:
-        return str(self.path) in text or re.search(rf"(^|[/\s\"'`]){re.escape(self.name)}(/|\b)", text) is not None
+        # The name must end where a path component ends: "ss-null-effect" is not
+        # mentioned by "gallery/ss-null-effect-codex/plan.json".
+        end = r"(?![\w-])"
+        return (re.search(re.escape(str(self.path)) + end, text) is not None
+                or re.search(rf"(^|[/\s\"'`]){re.escape(self.name)}{end}", text) is not None)
 
-    def active_at(self, when: datetime | None) -> bool:
-        return bool(when and self.start and self.end and self.start <= when <= self.end)
+    def active_at(self, when: datetime | None, slack: timedelta = timedelta(0)) -> bool:
+        return bool(when and self.start and self.end and self.start - slack <= when <= self.end + slack)
 
     def add(self, source: str, model: str, tokens: dict, share: float) -> None:
         bucket = self.tokens[source]
@@ -230,10 +237,16 @@ def main(argv: list[str] | None = None) -> int:
             owners = [ws for ws in spaces if ws.mentioned_in(context)]
             if not owners:
                 continue
+            rows_sub = list(requests(sub))
+            started = min((when for when, *_ in rows_sub if when), default=None)
+            # a subagent that only reads a finished workspace later (maintenance, audits) is not its cost
+            owners = [ws for ws in owners if started is None or ws.active_at(started, SUBAGENT_SLACK)]
+            if not owners:
+                continue
             for ws in owners:
                 ws.subagents += 1
             times = []
-            for when, model, tokens, _, _ in requests(sub):
+            for when, model, tokens, _, _ in rows_sub:
                 times.append(when)
                 for ws in owners:
                     ws.add("subagents", model, tokens, 1 / len(owners))

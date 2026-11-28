@@ -25,6 +25,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+
+
+def plugin_version() -> str:
+    manifest = HERE.parent / ".claude-plugin" / "plugin.json"
+    return json.loads(manifest.read_text(encoding="utf-8")).get("version", "unknown")
 # Answer keys live outside the plugin directory, so an installed crew never ships them.
 KEYS = ROOT / "answer-keys"
 sys.path.insert(0, str(HERE.parent / "scripts"))
@@ -116,7 +121,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{name:<26} protocol={row['protocol']:<11} answer={row['answer']['status']:<13} "
               f"gates={sum(s == 'approved' for s in row['gates'].values())}/4 "
               f"reviews={row['reviews']} (cross-family {row['cross_family_reviews']})")
-    crew.write_json(Path(args.out), {"crew_version": "0.1.0", "protocol": crew.PROTOCOL_VERSION,
+    crew.write_json(Path(args.out), {"crew_version": plugin_version(), "protocol": crew.PROTOCOL_VERSION,
                                      "scored_on": crew.now(), "results": rows})
     print(f"Wrote {args.out}")
     return 0
