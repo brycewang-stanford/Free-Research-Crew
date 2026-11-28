@@ -73,5 +73,5 @@ python3 crew/adapters/codex/install.py
 - 审稿人默认和作者是同一家模型（只是全新上下文）；可以选用另一家模型做交叉审稿。
 - 样例任务都按笔记本电脑的算力设计；论文是演示，不投期刊。
 
-项目地址：<https://github.com/brycewang-stanford/Free-Research-Crew> （v0.5，CC0）
+项目地址：<https://github.com/brycewang-stanford/Free-Research-Crew> （v0.6，CC0）
 审稿人的设计学习自 ARIS（wanshuiyin/Auto-claude-code-research-in-sleep），在此致谢。

@@ -1,5 +1,10 @@
 # Review notes
 
+Update 2026-11-29: the results scene now shows nine papers in a 3 x 3 grid with 118 review
+rounds and 8 / 141 / 345 distinct findings (from `results_table.tex`). `hyperframes check`
+passes; stills at 58 and 65.5 s were looked at. The notes below describe the v0.5 cut, whose
+finding counts were later corrected.
+
 - **Storyboard**: the six beats given in the brief (hook, crew, flow, Reviewer, proof, close);
   no alternative storylines were built. Length 76 s.
 - **Creative calls**: the poster's parchment, teal, amber and brown; Nunito for type, JetBrains

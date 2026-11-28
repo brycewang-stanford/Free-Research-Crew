@@ -16,4 +16,4 @@
 
 7/ It runs on the Claude Code or Codex plan you already have: no server, no API bill. A replication took 18–25 h of wall time (the open question 45), much of it waiting for me at gates. Time and usage per paper are measured from the transcripts and published.
 
-8/ Free: plain role files + a stdlib tool, runs in the CLI you already have, CC0, v0.5 out now. Reviewer design learned from ARIS (github.com/wanshuiyin/Auto-claude-code-research-in-sleep). Every workspace, review and gate decision is public in gallery/.
+8/ Free: plain role files + a stdlib tool, runs in the CLI you already have, CC0, v0.6 out now. Reviewer design learned from ARIS (github.com/wanshuiyin/Auto-claude-code-research-in-sleep). Every workspace, review and gate decision is public in gallery/.

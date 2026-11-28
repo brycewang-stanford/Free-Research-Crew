@@ -3,9 +3,9 @@
 
 Same canvas (1774x887) and storybook palette as the README covers readme_cn.png /
 readme.png: a greenhouse library, a parchment title scroll, framed parchment cards (one
-per crew role) and a gallery shelf with the six finished papers. The PNGs are copied
+per crew role) and a gallery shelf with the nine finished papers. The PNGs are copied
 over readme_cn.png / readme.png. Every number on the poster comes from gallery/README.md,
-gallery/scoreboard.json, gallery/usage.json and docs/launch/release-v0.5.md.
+gallery/scoreboard.json and docs/launch/report/results_table.tex (distinct findings).
 
     python3 assets/poster/build_poster.py          # writes SVG + PNG next to this file
     python3 assets/poster/build_poster.py --svg-only
@@ -44,15 +44,15 @@ TEXT = {
         "title_size": 66,
         "subtitle": "一支 AI 助研团队，把你的研究问题做成一篇完整论文",
         "sub_size": 31,
-        "stats": "9 位助研 + PI · 4 道人工关卡 · 每篇约 $58–103（API 标价）· v0.5",
-        "stats_size": 25,
-        "shelf": "论文画廊：6 篇全部定稿，干净重跑通过 ｜ 68 轮审稿：12 致命 · 210 重大 · 373 次要问题",
+        "stats": "9 位助研 + PI · 4 道人工关卡 · Claude Code / Codex 订阅即可用 · v0.6",
+        "stats_size": 23,
+        "shelf": "论文画廊：9 篇全部定稿，干净重跑通过 ｜ 118 轮审稿：8 致命 · 141 重大 · 345 次要问题",
         "shelf_size": 19,
         "chip_size": 17,
         "track": {"cs": "计算机", "ss": "社会科学"},
         "papers": [
-            ("cs", "标签噪声"), ("ss", "零效应检验"), ("ss", "401(k) DML"),
-            ("ss", "最低工资"), ("cs", "概率校准"), ("ss", "LaLonde"),
+            ("cs", "标签噪声"), ("ss", "零效应检验"), ("ss", "401(k) DML"), ("ss", "新泽西最低工资"), ("cs", "概率校准"),
+            ("ss", "LaLonde"), ("ss", "参议院断点回归"), ("ss", "大学距离工具变量"), ("ss", "加州快餐最低工资"),
         ],
         "paper": "论文",
         "gates": ["① 问题", "② 设计", "③ 结果", "④ 投稿"],
@@ -78,15 +78,15 @@ TEXT = {
         "title_size": 72,
         "subtitle": "AI research assistants that turn your question into a paper",
         "sub_size": 29,
-        "stats": "9 roles + PI · 4 human gates · ~$58–103 per paper at API list prices · v0.5",
+        "stats": "9 roles + PI · 4 human gates · runs on your Claude Code or Codex plan · v0.6",
         "stats_size": 23,
-        "shelf": "6 papers, all final, clean rerun passed  |  68 review rounds: 12 critical · 210 major · 373 minor",
+        "shelf": "9 papers, all final, clean rerun passed  |  118 review rounds: 8 critical · 141 major · 345 minor",
         "shelf_size": 17,
         "chip_size": 15,
         "track": {"cs": "CS", "ss": "Social science"},
         "papers": [
-            ("cs", "Label noise"), ("ss", "Null effect"), ("ss", "401(k) DML"),
-            ("ss", "Card–Krueger"), ("cs", "Calibration"), ("ss", "LaLonde"),
+            ("cs", "Label noise"), ("ss", "Null effect"), ("ss", "401(k) DML"), ("ss", "Card–Krueger"), ("cs", "Calibration"),
+            ("ss", "LaLonde"), ("ss", "Senate RD"), ("ss", "Proximity IV"), ("ss", "CA fast-food wage"),
         ],
         "paper": "Paper",
         "gates": ["1 Question", "2 Design", "3 Results", "4 Submit"],
@@ -451,38 +451,51 @@ def card(x: float, y: float, w: float, h: float, role: str, color: str, t: dict)
 
 
 def paper_chip(x: float, y: float, w: float, h: float, track: str, name: str, t: dict) -> str:
-    """One finished gallery paper: a small paper with a green 'final' seal, name and track."""
+    """One finished gallery paper: a small paper with a green 'final' seal and its name.
+
+    The colour of the left edge gives the track (see the legend in the shelf title row).
+    """
     c = TEAL if track == "cs" else BROWN
     return (
-        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="9" fill="url(#parch)" stroke="#6b4423" stroke-width="2.5"/>'
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="url(#parch)" stroke="#6b4423" stroke-width="2.5"/>'
         f'<rect x="{x}" y="{y}" width="8" height="{h}" rx="4" fill="{c}"/>'
-        f'<g transform="translate({x + 26} {y + h / 2}) scale(.8)">'
-        f'<path d="M-13 -19 H7 L13 -13 V19 H-13 Z" fill="{PAPER}" stroke="{INK}" stroke-width="2"/>'
-        f'<path d="M7 -19 V-13 H13" fill="none" stroke="{INK}" stroke-width="2"/>'
-        + "".join(f'<line x1="-8" y1="{-10 + i * 6}" x2="6" y2="{-10 + i * 6}" stroke="{INK}" stroke-width="1.5" opacity=".5"/>' for i in range(3))
-        + f'<circle cx="7" cy="11" r="9" fill="{GREEN}" stroke="{INK}" stroke-width="2"/>'
-        f'<path d="M3 11 l3 4 l6 -7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+        f'<g transform="translate({x + 23} {y + h / 2}) scale(.6)">'
+        f'<path d="M-13 -19 H7 L13 -13 V19 H-13 Z" fill="{PAPER}" stroke="{INK}" stroke-width="2.5"/>'
+        f'<path d="M7 -19 V-13 H13" fill="none" stroke="{INK}" stroke-width="2.5"/>'
+        + "".join(f'<line x1="-8" y1="{-10 + i * 6}" x2="6" y2="{-10 + i * 6}" stroke="{INK}" stroke-width="2" opacity=".5"/>' for i in range(3))
+        + f'<circle cx="7" cy="11" r="10" fill="{GREEN}" stroke="{INK}" stroke-width="2.5"/>'
+        f'<path d="M2.5 11 l3.5 4 l6.5 -7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
         "</g>"
-        f'<text x="{x + 42}" y="{y + h / 2 - 2}" font-family="{t["font"]}" font-weight="700" font-size="{t["chip_size"]}" fill="{INK}">{name}</text>'
-        f'<text x="{x + 42}" y="{y + h / 2 + 16}" font-family="{t["font"]}" font-weight="600" font-size="13" fill="{c}">{t["track"][track]}</text>'
+        f'<text x="{x + 36}" y="{y + h / 2 + t["chip_size"] * 0.36}" font-family="{t["font"]}" font-weight="700" '
+        f'font-size="{t["chip_size"]}" fill="{INK}">{name}</text>'
     )
 
 
 def shelf(t: dict) -> str:
-    """The gallery strip under the scroll: six finished papers and the review totals."""
-    x0, x1, y0, y1 = 396, 1378, 254, 352
+    """The gallery strip under the scroll: the finished papers and the review totals."""
+    x0, x1, y0, y1 = 396, 1378, 247, 357
     out = (
         f'<line x1="{x0 + 60}" y1="236" x2="{x0 + 60}" y2="{y0}" stroke="{INK}" stroke-width="3"/>'
         f'<line x1="{x1 - 60}" y1="236" x2="{x1 - 60}" y2="{y0}" stroke="{INK}" stroke-width="3"/>'
         f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" rx="14" fill="#d9b67a" stroke="#4a2e16" stroke-width="4"/>'
         f'<rect x="{x0 + 7}" y="{y0 + 7}" width="{x1 - x0 - 14}" height="{y1 - y0 - 14}" rx="10" fill="url(#parch)" stroke="#a87a44" stroke-width="2"/>'
-        f'<text x="{(x0 + x1) / 2}" y="{y0 + 31}" text-anchor="middle" font-family="{t["font"]}" font-weight="700" '
+        f'<text x="{(x0 + x1) / 2}" y="{y0 + 28}" text-anchor="middle" font-family="{t["font"]}" font-weight="700" '
         f'font-size="{t["shelf_size"]}" fill="#4a2c14">{t["shelf"]}</text>'
     )
-    n, gap, pad = len(t["papers"]), 8, 14
-    cw = (x1 - x0 - 2 * pad - (n - 1) * gap) / n
+    per_row, gap, pad, h = 5, 8, 14, 30
+    cw = (x1 - x0 - 2 * pad - (per_row - 1) * gap) / per_row
     for i, (track, name) in enumerate(t["papers"]):
-        out += paper_chip(x0 + pad + i * (cw + gap), y0 + 42, cw, 46, track, name, t)
+        row, col = divmod(i, per_row)
+        out += paper_chip(x0 + pad + col * (cw + gap), y0 + 37 + row * (h + 6), cw, h, track, name, t)
+    # the tenth slot holds the track legend
+    lx, ly = x0 + pad + 4 * (cw + gap), y0 + 37 + h + 6
+    for j, track in enumerate(("cs", "ss")):
+        px = lx + (22 if j == 0 else 82)
+        out += (
+            f'<rect x="{px}" y="{ly + 8}" width="8" height="14" rx="3" fill="{TEAL if track == "cs" else BROWN}"/>'
+            f'<text x="{px + 13}" y="{ly + 20}" font-family="{t["font"]}" font-weight="600" font-size="13" '
+            f'fill="#4a2c14">{t["track"][track]}</text>'
+        )
     return out
 
 

@@ -12,7 +12,7 @@ maintainer posts by hand. See the schedule in [`ROADMAP.md`](../../ROADMAP.md#3-
 | [`release-v0.5.md`](release-v0.5.md) | GitHub release notes | published |
 | [`release-v0.6.md`](release-v0.6.md) | GitHub release notes (protocol 0.2, Codex, eighth paper, count corrections) | published |
 | [`video/`](video/) | demo video (76 s, 1080p, silent; `demo.mp4`) | done |
-| [`report/`](report/) | technical-report draft | results and related work written for the first eight papers; the ninth (ss-ca-fastfood-wage) not yet added |
+| [`report/`](report/) | technical-report draft | draft complete for all nine papers; submitting it anywhere is the maintainer's call |
 
 All nine gallery papers have passed their submission gates. Check every number against
 `gallery/scoreboard.json` and `gallery/usage.json` before posting.

@@ -8,7 +8,7 @@
 > 包括真实的实验或数据建模，关键决策由人类 PI 把关。
 
 Status: plan adopted 2026-11-18 and compressed into a one-week sprint the same day
-(section 3). The crew is built under [`crew/`](crew/); nine papers are final in [`gallery/`](gallery/):
+(section 3); the sprint was closed on 2026-11-29. The crew is built under [`crew/`](crew/); nine papers are final in [`gallery/`](gallery/):
 eight bench seeds (one of them, ss-rd-senate, a low-cost trial with every role on Claude
 Haiku 5.5, about $18) and the first open question, ss-ca-fastfood-wage.
 
@@ -105,13 +105,13 @@ human PI at four gates, so the papers move at the speed of those approvals.
 
 | Day | Date | Deliverables | Status |
 |---|---|---|---|
-| 1 | Wed 11-18 | Rename; roadmap; crew v0.1 plugin and workspace tool; Reviewer modeled on ARIS; Data RA, Figures RA, Replicator; clean rerun (`crew.py rerun`) as a submission requirement; cross-family review through the Codex CLI (`cross_review.py`); both seed papers started in [`gallery/`](gallery/) | done except the seed papers, which are in progress |
+| 1 | Wed 11-18 | Rename; roadmap; crew v0.1 plugin and workspace tool; Reviewer modeled on ARIS; Data RA, Figures RA, Replicator; clean rerun (`crew.py rerun`) as a submission requirement; cross-family review through the Codex CLI (`cross_review.py`); both seed papers started in [`gallery/`](gallery/) | done (11-18); both seed papers final 11-19 |
 | 2 | Thu 11-19 | Question and design gates for both seeds; null-effect seed (true effect zero; the crew must not find one); Codex adapter | done early (11-18): all three question gates and all three design gates approved; null-effect seed and Codex adapter built |
 | 3 | Fri 11-20 | Data and analysis runs; results reviews; results gates | done (11-19): all three results gates approved; 401(k) main estimates within tolerance |
 | 4 | Sat 11-21 | Figures, papers, clean reruns, submission gates → first two gallery papers with token cost and wall time | done early (11-19): cs-label-noise, ss-null-effect and ss-dml-401k final, each with a passing clean rerun |
 | 5 | Sun 11-22 | Null-effect seed run; three more seeds (six in total) with sourced answer keys; bench scorer; scoreboard page on the site | done (11-19/20): six seeds with answer keys, scorer and scoreboard built; all six papers final (Card–Krueger, calibration and LaLonde added); per-paper token cost and time measured by `crew/scripts/usage.py` ([`gallery/usage.json`](gallery/usage.json)); gate approval enforced by a hook (`crew/hooks/guard.py`); answer keys moved out of the plugin to `answer-keys/` |
-| 6 | Mon 11-23 | Run further seeds as gates allow; role kits (skills picked per role from the hub) | in progress (11-20): role kits built; ss-rd-senate final as a low-cost trial (every role subagent on Claude Haiku 5.5; answer key pass); protocol 0.2 from the Reviewer's recurring findings across the seven papers (code reviewed before it runs, process facts as macros, typed numbers flagged, fresh-environment reruns); Codex adapter rebuilt on Codex custom agents and hooks. 11-21: ss-card-proximity final, the first paper under protocol 0.2 (Card's 0.132 reproduced; weak-IV-robust test does not establish a positive return; answer key fail on an unnamed seed column, seed fixed); `crew.py brief`; finding counts deduplicated across rounds in `process.tex` and the report |
-| 7 | Tue 11-24 | Launch kit: demo video, bilingual posts (Zhihu, Xiaohongshu, WeChat, X), Show HN draft, technical-report draft, new cover images | done early (11-20): 76 s demo video, final posts in [`docs/launch/`](docs/launch/), report draft with results, new cover posters. 11-21: report Related work written with 35 verified sources; speed pass: `crew.py next` (parallel schedule), `crew.py changes` (incremental review rounds), per-role subagent timing in `usage.py`; competitor comparison in [`docs/landscape-2026.md`](docs/landscape-2026.md#november-2026-where-free-research-crew-stands) (APE, HLER, EvoScientist, Academic Research Skills) |
+| 6 | Mon 11-23 | Run further seeds as gates allow; role kits (skills picked per role from the hub) | done (11-20 to 11-23): role kits built; ss-rd-senate final as a low-cost trial (every role subagent on Claude Haiku 5.5; answer key pass); protocol 0.2 from the Reviewer's recurring findings across the seven papers (code reviewed before it runs, process facts as macros, typed numbers flagged, fresh-environment reruns); Codex adapter rebuilt on Codex custom agents and hooks. 11-21: ss-card-proximity final, the first paper under protocol 0.2 (Card's 0.132 reproduced; weak-IV-robust test does not establish a positive return; answer key fail on an unnamed seed column, seed fixed); `crew.py brief`; finding counts deduplicated across rounds in `process.tex` and the report. 11-23: ss-ca-fastfood-wage final, the first open question |
+| 7 | Tue 11-24 | Launch kit: demo video, bilingual posts (Zhihu, Xiaohongshu, WeChat, X), Show HN draft, technical-report draft, new cover images | done early (11-20): 76 s demo video, final posts in [`docs/launch/`](docs/launch/), report draft with results, new cover posters. 11-21: report Related work written with 35 verified sources; speed pass: `crew.py next` (parallel schedule), `crew.py changes` (incremental review rounds), per-role subagent timing in `usage.py`; competitor comparison in [`docs/landscape-2026.md`](docs/landscape-2026.md#november-2026-where-free-research-crew-stands) (APE, HLER, EvoScientist, Academic Research Skills). 11-29: report, posts, cover posters and video brought up to nine papers |
 | 8 | Wed 11-25 | Release v0.5; GitHub Discussions; tracking issues; the human posts the launch | v0.5 released 11-20; v0.6 (protocol 0.2, Codex custom agents, eighth paper) released 11-21; Discussions and issue #9 open; posting is the human's |
 
 ### Moved out of the week
@@ -134,15 +134,15 @@ These need outside people or more time than a week, so they stay on the list wit
 
 ## 4. How we will know it works
 
-| Measure | End of week (11-25) | Later |
-|---|---|---|
-| Seed tasks ending in a compiled, validated paper | 2 of 2 started seeds, plus the null-effect seed | 18 of 20 |
-| Claims linked to a run or verified source | 100% (enforced by the tool) | 100% |
-| Citations with a verification record | 100% (enforced by the tool) | 100% |
-| Replication seeds within tolerance of the published estimate | reported, pass or fail | 9 of 10 |
-| False positives on null-effect data | 0 | 0 |
-| Clean rerun reproduces every run | 100% (required for submission) | 100% |
-| Reviews run cross-family | reported | all |
+| Measure | End of week (11-25) | At close (11-29) | Later |
+|---|---|---|---|
+| Seed tasks ending in a compiled, validated paper | 2 of 2 started seeds, plus the null-effect seed | 8 of 8 seeds, plus one open question | 18 of 20 |
+| Claims linked to a run or verified source | 100% (enforced by the tool) | 100% (no validation errors in 9 workspaces) | 100% |
+| Citations with a verification record | 100% (enforced by the tool) | 100% (same check) | 100% |
+| Replication seeds within tolerance of the published estimate | reported, pass or fail | 4 of 5 answer keys pass; ss-card-proximity fails on an unnamed column | 9 of 10 |
+| False positives on null-effect data | 0 | 0 | 0 |
+| Clean rerun reproduces every run | 100% (required for submission) | 9 of 9 papers | 100% |
+| Reviews run cross-family | reported | 0 of 118 (same family, the human's choice) | all |
 
 Failures are published in the gallery next to successes.
 
