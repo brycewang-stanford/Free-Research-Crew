@@ -1,6 +1,6 @@
 # Show HN draft
 
-> Status: final, ready to post: all eight gallery papers have passed their submission gates. Check numbers against `gallery/scoreboard.json`.
+> Status: final, ready to post: all nine gallery papers have passed their submission gates. Check numbers against `gallery/scoreboard.json`.
 
 **Title:** Show HN: Free-Research-Crew – AI research assistants with a reviewer that never lets up
 
@@ -16,7 +16,7 @@ Three kinds of judgment are kept apart:
 - *Whether it is good* is decided by a Reviewer agent that never wrote any of it, reads the files rather than the authors' summary, and opens every review with the single strongest argument for rejection (design borrowed from ARIS).
 - *Whether to go on* is decided by a human at four gates.
 
-I ran it on eight seed tasks: six social-science (five replications and a null-effect test) and two ML. Every workspace, review and gate decision is in `gallery/`. Some things the Reviewer caught:
+I ran it on eight seed tasks: six social-science (five replications and a null-effect test) and two ML, then on one open question with no known answer (California's $20 fast-food minimum wage; the pre-specified answer came out "inconclusive"). Every workspace, review and gate decision is in `gallery/`. Some things the Reviewer caught:
 
 - A replication tolerance sized to sampling error, which a sloppy replication would pass; then, after the fix, one so tight that a faithful replication would fail; then the right formula.
 - A Python port of R's `hdm::rlasso` that skipped a zero-threshold step; porting it moved the R–Python gap from $87 to $0.36.
@@ -27,6 +27,6 @@ I ran it on eight seed tasks: six social-science (five replications and a null-e
 
 On a synthetic dataset with a true effect of exactly zero, the crew reported −$10 [−358, 338] and did not report a secondary outcome with an uncorrected p = 0.044.
 
-Cost: it runs on the Claude Code or Codex plan you already have, with no server and no separate API bill. Each paper took 18–25 hours of wall time, much of it waiting for me at gates; time and model usage per paper are measured from the transcripts (`gallery/usage.json`).
+Cost: it runs on the Claude Code or Codex plan you already have, with no server and no separate API bill. Each replication took 18–25 hours of wall time (the open question 45), much of it waiting for me at gates; time and model usage per paper are measured from the transcripts (`gallery/usage.json`).
 
 Limits: gate approval is guarded by a hook that refuses an approve command unless my latest answer approved that gate, but a determined agent could still work around it; the Reviewer runs on the same model family unless you opt into cross-family review via Codex; the papers are demos and are not submitted anywhere. CC0.

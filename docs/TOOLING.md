@@ -64,7 +64,10 @@ Regenerate instead (see the next section).
 | [`../catalog/FRONTMATTER.md`](../catalog/FRONTMATTER.md) | `tools/check_frontmatter.py` | `skills.json` + `SKILL.md` files |
 | [`../catalog/MATURITY.md`](../catalog/MATURITY.md) | `tools/build_maturity_report.py` | `skills.json` + skill directories |
 | [`../catalog/STARTER-KITS.md`](../catalog/STARTER-KITS.md), [`../catalog/starter-kits.json`](../catalog/starter-kits.json) | `tools/build_starter_kits.py` | `skills.json` + skill dirs + safety scanner |
-| [`../STARS.md`](../STARS.md) | `scripts/update-stars.py` | GitHub API (run intentionally) |
+| [`../STARS.md`](../STARS.md) | `scripts/update-stars.py` | GitHub API (run intentionally); also rewrites the README Top 20 block and the `~N.Nk` counts next to bundled repos |
+| [`../gallery/scoreboard.json`](../gallery/scoreboard.json) | `crew/bench/score.py` | gallery workspaces + hidden answer keys |
+| [`../gallery/usage.json`](../gallery/usage.json) | `crew/scripts/usage.py` | Claude Code transcripts on the maintainer's machine |
+| `gallery/*/paper/numbers.tex`, `gallery/*/paper/process.tex` | `crew/scripts/crew.py numbers` | each workspace's run ledger and reviews |
 | [`../catalog/HEALTH.md`](../catalog/HEALTH.md) | `scripts/check-submodule-health.py` (`make health-report`) | GitHub API — live stars/license/staleness snapshot |
 
 Hand-written (safe to edit directly): the two READMEs, `AGENTS.md`,

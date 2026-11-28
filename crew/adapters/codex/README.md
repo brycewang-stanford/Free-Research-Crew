@@ -52,7 +52,8 @@ What worked:
 
 - The PI spawned the `crew_scout`, `crew_designer`, `crew_data_ra`, `crew_econometrician`
   and `crew_reviewer` custom agents, each in its own session.
-- The guard ran as Codex hooks, and the human approved each gate.
+- The guard ran as Codex hooks, and the human approved the question and design gates (the run stopped there; results and
+  submission were never requested).
 - The analysis code passed a code review (two rounds) before any of its nine runs.
 - The estimate on the null-effect data is −120, 95% CI [−448, 209]: no effect found, as
   the seed requires.

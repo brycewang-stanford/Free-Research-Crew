@@ -54,9 +54,10 @@ ss-dml-401k"*. Details in [`adapters/codex/`](adapters/codex/).
 /crew:gate <workspace> design approve        record your decision on a gate
 ```
 
-Between gates, `python3 scripts/crew.py next <ws>` lists the next steps and what can run
+Between gates, `python3 crew/scripts/crew.py next <ws>` (from a clone; the plugin's
+copy is at `${CLAUDE_PLUGIN_ROOT}/scripts/crew.py`) lists the next steps and what can run
 in parallel, and the Reviewer starts round 2 and later from
-`python3 scripts/crew.py changes <ws> <target>` (what changed since its last round).
+`python3 crew/scripts/crew.py changes <ws> <target>` (what changed since its last round).
 
 The crew stops at each gate — question, design, results, submission — and shows you the
 Reviewer's verdict and open objections. Nothing proceeds until you approve.
@@ -106,7 +107,7 @@ argument for rejection, and review rounds are bounded.
 
 Every role inherits the model of the Claude Code (or Codex) session that runs the PI, so
 the crew runs on the plan you already have, with no separate bill. Use the strongest
-model your plan offers: the six gallery papers run that way needed the fewest review
+model your plan offers: the eight gallery papers run that way needed the fewest review
 rounds.
 
 A smaller model also works. In the `ss-rd-senate` trial every role, the Reviewer

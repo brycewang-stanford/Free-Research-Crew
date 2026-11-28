@@ -211,10 +211,10 @@ whose true effect is zero.
    on new questions. The crew's papers are mostly replications of known results; one
    (`gallery/ss-ca-fastfood-wage`, 2026-11-23) asks an open question, and its pre-specified
    answer is "inconclusive".
-2. **Speed.** A paper took 5–25 hours of elapsed time (18–25 for the six run together),
-   0.4–13 of them waiting at gates, although its agents were busy for only a few hours:
+2. **Speed.** A paper took 4.6–45 hours of elapsed time (18–25 for the six run together;
+   45 for the open question), 0.4–13 of them waiting at gates, although its agents were busy for only a few hours:
    one PI session served several papers in turn and ran their subagents mostly one after
-   another, and the Reviewer's 10–16 rounds were the largest busy share after the
+   another, and the Reviewer's 9–20 rounds were the largest busy share after the
    analysis. `crew.py next` and `crew.py changes` (2026-11-21) target this: they put
    independent roles in parallel and make each review round read only what changed.
    `usage.py` now reports each role's busy minutes, so the effect can be measured.

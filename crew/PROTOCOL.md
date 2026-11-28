@@ -197,7 +197,7 @@ The Reviewer writes `reviews/<id>/review.json`:
   `conceded` or `withdrawn`.
 - `independence` is `cross-family` when the Reviewer runs on a model from a different
   provider than the authoring agents (`scripts/cross_review.py` does this through the
-  Codex CLI), otherwise `fresh-context`.
+  Codex CLI, or through the Claude CLI when the crew runs on Codex), otherwise `fresh-context`.
 - Rounds for a target are numbered from 1 with no gaps, and stop at 4. After round 4 the
   open findings go to the human.
 
@@ -216,7 +216,7 @@ python3 crew.py brief <ws> <role> [--file brief.md] [--note "…"]   # archive a
 python3 crew.py rerun <ws> [--rtol 1e-6] [--reuse-data] [--setup "<shell command>"]
 python3 crew.py changes <ws> <target> [--round N] [--json]   # what changed since the last recorded review round (read-only)
 python3 crew.py next <ws> [--json]               # the PI's next steps; `parallel:` lines can run together (read-only)
-python3 cross_review.py <ws> <target> <round> [--model …]   # Reviewer on another provider's model
+python3 cross_review.py <ws> <target> <round> [--via codex|claude] [--model …] [--effort …]   # Reviewer on another provider's model
 ```
 
 `--strict` also fails when data, code or output files recorded in the ledger are absent,

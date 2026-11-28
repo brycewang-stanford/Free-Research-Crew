@@ -17,11 +17,12 @@ toolbox it draws on (sections 1–2).
   (gate, review round, run) where it went wrong. Failures are published next to
   successes, so a reproducible failure is as valuable as a fix.
 
-Run `python3 -m unittest tests.test_crew` before opening a PR that touches `crew/`.
+Run `python3 -m unittest tests.test_crew tests.test_crew_guard tests.test_codex_adapter` before
+opening a PR that touches `crew/`.
 
 ## 1. Add a tool to the list
 
-Edit [`README.md`](README.md), put the project in the most fitting category, and keep the table format:
+Edit both [`README.md`](README.md) and [`README_EN.md`](README_EN.md), put the project in the most fitting category, and keep the table format:
 
 ```md
 | [owner/repo](https://github.com/owner/repo) | ~⭐ | Stack | One-line description. |
@@ -38,8 +39,9 @@ git submodule add --depth 1 https://github.com/owner/repo skills/<short-name>
 git commit -m "Add <short-name> skill submodule"
 ```
 
-Then add a row to the **Bundled Skills** table in the README and regenerate the
-discovery catalog:
+Then add a row to the matching category table in both READMEs (and, in
+`README_EN.md`, to the bundled table for its directory, e.g. "Skills & Plugin
+Collections (`skills/`)") and regenerate the discovery catalog:
 
 ```bash
 python3 tools/build_catalog.py
@@ -98,26 +100,13 @@ Before opening a PR, run:
 make check
 ```
 
-Equivalent individual commands:
-
-```bash
-python3 -m py_compile scripts/check-repo.py tools/build_catalog.py tools/build_index.py tools/build_safety_report.py tools/check_docs.py tools/check_site.py scripts/scan-skill-safety.py scripts/update-stars.py
-bash -n setup.sh
-bash -n scripts/count-skills.sh
-python3 -m unittest discover -s tests
-python3 scripts/check-repo.py
-python3 tools/check_docs.py
-python3 tools/build_catalog.py --check
-python3 tools/build_index.py --check
-python3 tools/check_site.py
-node --check site/app.js
-node --check site/collisions.js
-python3 tools/build_safety_report.py --check
-./scripts/count-skills.sh
-```
+To see the individual commands it runs, use `make -n check`; to run one, use its
+target (for example `make test` or `make catalog-check`). The `check:` line of the
+[`Makefile`](Makefile) is the authoritative list.
 
 Run `python3 scripts/update-stars.py` only when intentionally refreshing
-[`STARS.md`](STARS.md); the scheduled GitHub Action also refreshes it weekly.
+[`STARS.md`](STARS.md) and the README star counts; the scheduled GitHub Action also
+refreshes them weekly.
 
 ## Guidelines
 

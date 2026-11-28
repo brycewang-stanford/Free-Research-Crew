@@ -8,8 +8,9 @@
 > 包括真实的实验或数据建模，关键决策由人类 PI 把关。
 
 Status: plan adopted 2026-11-18 and compressed into a one-week sprint the same day
-(section 3). The crew is built under [`crew/`](crew/); all six seed papers are final, plus a seventh run as a low-cost trial (every role on Claude Haiku 5.5, about $16)
-in [`gallery/`](gallery/).
+(section 3). The crew is built under [`crew/`](crew/); nine papers are final in [`gallery/`](gallery/):
+eight bench seeds (one of them, ss-rd-senate, a low-cost trial with every role on Claude
+Haiku 5.5, about $18) and the first open question, ss-ca-fastfood-wage.
 
 ## 1. Where we are
 
@@ -19,7 +20,7 @@ in [`gallery/`](gallery/).
 | Skills catalogued | 6,089 `SKILL.md` files, with safety, quality, maturity and collision reports |
 | Starter kits | 12 research stages × 5 collision-free skills |
 | Tooling | Generated catalog, search site, weekly star refresh, `make check` |
-| Reach | 261 stars, 20 forks, about 840 views per 14 days |
+| Reach | 273 stars, 20 forks (2026-11-29), about 840 views per 14 days |
 
 The hub answers "which skill should I install?". It does not answer "write me a paper".
 Every part of a crew is on the shelf, but nothing assembles them, and nothing proves the
@@ -91,7 +92,7 @@ crew/           a Claude Code plugin
   templates/    LaTeX paper skeleton
   hooks/        guard: only the human approves a gate; agents never read answer keys
   bench/        seed tasks (answer keys live outside the plugin, in answer-keys/)
-gallery/        (planned) finished papers with full workspaces, cost and time
+gallery/        finished papers with full workspaces, cost and time
 ```
 
 `skills/`, `systems/`, `benchmarks/` and `lists/` stay vendored and read-only.
@@ -175,7 +176,7 @@ target: 15 people with a merged seed task, role or adapter within three months.
 ## 7. Open decisions
 
 1. **First runtime:** Claude Code plugin first, Codex second (assumed above). Since 2026-11-20 the Codex adapter installs the roles as Codex custom agents with the same guard hook.
-2. **Seed papers:** decided 2026-11-18 — both seeds use machine learning (see Phase 1).
+2. **Seed papers:** decided 2026-11-18 — both seeds use machine learning (see section 3, day 1).
 3. **Compute for the CS track:** laptop-only seeds (assumed), or a GPU budget for larger ones.
 4. **Venue submissions:** decided 2026-11-18 — gallery papers stay as demonstrations and
    are not submitted to venues.

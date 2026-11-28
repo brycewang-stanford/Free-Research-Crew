@@ -36,14 +36,14 @@ time each paper waited for the human at its gates.
 | ss-card-krueger | 20.3 h | 9.7 h | <1 min | ~$59 |
 | cs-calibration | 21.3 h | 13.1 h | 2 min | ~$70 |
 | ss-lalonde-observational | 24.7 h | 8.8 h | 14 min | ~$77 |
-| ss-rd-senate (all roles on Haiku 5.5) | 4.6 h | 2.6 h | <1 min | **~$19** (roles ~$2, PI ~$16) |
+| ss-rd-senate (all roles on Haiku 5.5) | 4.6 h | 2.6 h | <1 min | **~$18** (roles ~$2, PI ~$16) |
 | ss-card-proximity (protocol 0.2) | 18.0 h | 12.3 h | 13 min | ~$138 |
 | ss-ca-fastfood-wage (open question) | 45.1 h | 2.9 h | 75 min | ~$178 |
 
-About 80% of the usage is the role subagents (18–31 per paper); the rest is the PI
+About 80% of the usage is the role subagents (17–42 per paper); the rest is the PI
 session, whose requests are split among the papers it was running at the time. The papers
 ran in parallel from one PI session, so elapsed times overlap. The figures are re-measured
-whenever a paper is added, so earlier papers' shares of the PI session can shift slightly.
+whenever a paper is added, so earlier papers' shares of the PI session can shift slightly. Since 2026-11-29 a subagent counts toward a paper only if it started while that paper was active, so later maintenance agents that read a finished workspace are left out.
 `ss-card-proximity` cost the most: protocol 0.2 reviews code before it runs, which added
 four code rounds, and the Reviewer ran 15 rounds in all. `ss-ca-fastfood-wage` ran longer still: an open question has no answer key to aim at, and the Reviewer ran 20 rounds (four on the question, four on the design, four on the code); its elapsed time also includes idle hours between the PI's turns and one dropped connection.
 
@@ -51,7 +51,7 @@ four code rounds, and the Reviewer ran 15 rounds in all. `ss-ca-fastfood-wage` r
 
 `ss-rd-senate` ran every role subagent, the Reviewer included, on Claude Haiku 5.5 (the
 PI session stayed on Claude Opus 5.5). The 23 subagent runs cost about $2 at API list
-prices, against roughly $40–115 for the subagents of each other paper; the PI session
+prices, against roughly $40–140 for the subagents of each other paper; the PI session
 (about $16) became most of the bill. The protocol held: the Haiku Reviewer blocked the
 first question, ran 15 rounds, read the rdrobust source to check software behaviour,
 caught a reversed sign, a proportion-versus-percentage-point scale error and a false
