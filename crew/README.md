@@ -28,6 +28,27 @@ Or, from a clone, load it for one session: `claude --plugin-dir ./crew`.
 
 Needs Python 3.9+ and, to compile papers, a LaTeX installation.
 
+### AERS skills (social science)
+
+The social-science roles draw on
+[Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills);
+[`tracks/social-science.md`](tracks/social-science.md#aers-skills) says which role uses
+which skill. A clone of this repository declares the four plugins in
+[`.claude/settings.json`](../.claude/settings.json), so Claude Code offers to install them
+when you trust the folder. Anywhere else, install them yourself:
+
+```bash
+claude plugin marketplace add brycewang-stanford/Auto-Empirical-Research-Skills
+claude plugin install aer-skills@auto-empirical-research-skills
+claude plugin install empirical-analysis-python@auto-empirical-research-skills
+claude plugin install empirical-analysis-stata@auto-empirical-research-skills
+claude plugin install empirical-analysis-r@auto-empirical-research-skills
+```
+
+They are optional; the crew runs without them.
+
+### Role kits
+
 To give a role extra skills from the hub, install its role kit (from a clone, after
 `./setup.sh`):
 

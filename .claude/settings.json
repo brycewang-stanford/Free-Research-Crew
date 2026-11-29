@@ -1,4 +1,18 @@
 {
+  "extraKnownMarketplaces": {
+    "auto-empirical-research-skills": {
+      "source": {
+        "source": "github",
+        "repo": "brycewang-stanford/Auto-Empirical-Research-Skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "aer-skills@auto-empirical-research-skills": true,
+    "empirical-analysis-python@auto-empirical-research-skills": true,
+    "empirical-analysis-stata@auto-empirical-research-skills": true,
+    "empirical-analysis-r@auto-empirical-research-skills": true
+  },
   "hooks": {
     "PreToolUse": [
       {

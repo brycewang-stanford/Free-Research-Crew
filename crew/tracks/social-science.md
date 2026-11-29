@@ -32,10 +32,39 @@ weighting, double machine learning, synthetic control. Free tooling: StatsPAI,
 statsmodels, linearmodels, DoubleML, scikit-learn; Stata through the `stata-code` MCP
 server if the user has it.
 
-Skills in this repository the roles can draw on:
-[`skills/empirical-research-skills`](../../skills/empirical-research-skills),
-[`skills/stata-code`](../../skills/stata-code), and the analysis and writing
-[starter kits](../../catalog/STARTER-KITS.md).
+## AERS skills
+
+[Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)
+(AERS) is the crew's skill library for this track. A role uses the skill for its step
+when it is installed (see the [crew README](../README.md#aers-skills-social-science)):
+
+| Role | Step | Skill |
+|---|---|---|
+| Scout | Positioning against the literature | `aer-skills:aer-literature` |
+| Designer | Identification strategy | `aer-skills:aer-identification` |
+| Designer | Checks to plan before the design gate | `aer-skills:aer-robustness` |
+| Econometrician | Python analysis | `empirical-analysis-python:pipeline`, or `aer-skills:aer-statspai` |
+| Econometrician | Stata or R analysis | `empirical-analysis-stata:pipeline`, `empirical-analysis-r:pipeline` |
+| Figures RA | Tables and figures | `aer-skills:aer-tables-figures` |
+| Writer | Body, then introduction | `aer-skills:aer-paper-body`, `aer-skills:aer-introduction` |
+
+If a skill is not installed, work from this playbook; in a clone of the hub the sources
+are under [`skills/empirical-research-skills`](../../skills/empirical-research-skills).
+The Reviewer is not listed: it judges by its own instructions.
+
+The crew's rules come before any skill's advice:
+
+- The approved design fixes the specifications. A check or estimator a skill suggests
+  after the design gate is a deviation and needs the human's approval.
+- Analysis runs only through `crew.py run`. Output from an interactive session or an MCP
+  tool is not a result.
+- Every number reaches the paper as a claim macro, and the Scout verifies every
+  reference.
+- Journal conventions in the `aer-*` skills (length, abstract limit, house style) apply
+  only when the human targets an AEA journal.
+
+[`skills/stata-code`](../../skills/stata-code) and the analysis and writing
+[starter kits](../../catalog/STARTER-KITS.md) are also available from a clone.
 
 ## Data
 
