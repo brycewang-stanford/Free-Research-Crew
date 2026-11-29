@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills"><img src="https://img.shields.io/github/stars/brycewang-stanford/Auto-Empirical-Research-Skills?style=for-the-badge&label=flagship%20AERS%20%E2%AD%90&labelColor=1f2330&color=ffb000" alt="AERS stars"></a>
   <a href="#-meet-your-free-research-crew"><img src="https://img.shields.io/badge/crew-v0.2-7c5cff?style=for-the-badge&labelColor=1f2330" alt="crew v0.2"></a>
   <a href="#research-skills--plugin-collections"><img src="https://img.shields.io/badge/skills_collected-6%2C089-ff4e88?style=for-the-badge&labelColor=1f2330" alt="6,089 skills collected"></a>
 </p>
@@ -31,7 +32,7 @@
 
 <p align="center"><b>English</b> · <a href="README.md">简体中文</a></p>
 
-<p align="center">🌐 Online: <a href="https://brycewang-stanford.github.io/Free-Research-Crew/site/scoreboard.html">crew scoreboard</a> · <a href="https://brycewang-stanford.github.io/Free-Research-Crew/site/">skill catalog</a></p>
+<p align="center">🌐 Online: <a href="https://brycewang-stanford.github.io/Free-Research-Crew/site/scoreboard.html">crew scoreboard</a> · <a href="https://brycewang-stanford.github.io/Free-Research-Crew/site/">skill catalog</a> · <a href="https://brycewang-stanford.github.io/Auto-Empirical-Research-Skills/docs/search.html">AERS skill search</a></p>
 
 
 <div align="center">
@@ -50,6 +51,33 @@
   <strong>Stanford REAP × StatsPAI</strong> · An academic–industrial AI toolkit for empirical research<br/>
   <sub>Built by Stanford's empirical-methodology team, maintained alongside AERS and StatsPAI</sub>
 </div>
+
+---
+
+## ⭐ Our flagship: AERS · Auto-Empirical Research Skills
+
+<p align="center">
+  <a href="https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills"><img src="https://raw.githubusercontent.com/brycewang-stanford/Auto-Empirical-Research-Skills/main/images/aers-readme-cover-en.png" alt="AERS: end-to-end agent workflows for empirical research" width="100%"></a>
+</p>
+
+> 🏆 **#1 for social science** &nbsp;·&nbsp; **[Auto-Empirical-Research-Skills (AERS)](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)** is our star repo &nbsp;·&nbsp; ~5.1k stars
+
+Doing **empirical social science**? Start here:
+
+- **8 social-science disciplines** — 1,100+ benchmarked, security-audited skills of its own, plus a curated map of 23,000+ skills across 119 repos.
+- **The whole workflow** — literature review, data cleaning, causal identification, estimation, robustness, tables and figures, writing, replication packs, peer review and submission.
+- **Python, Stata and R** — three analysis pipelines, plus a full stack for AER / AEJ submissions.
+- **The crew's social-science skill library** — each role draws on it at its step (see [`crew/tracks/social-science.md`](crew/tracks/social-science.md#aers-skills)).
+
+```bash
+claude plugin marketplace add brycewang-stanford/Auto-Empirical-Research-Skills
+claude plugin install aer-skills@auto-empirical-research-skills
+claude plugin install empirical-analysis-python@auto-empirical-research-skills  # -stata / -r
+```
+
+<p align="center">
+  <a href="https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills"><b>⭐ Star AERS on GitHub</b></a> &nbsp;·&nbsp; <a href="https://brycewang-stanford.github.io/Auto-Empirical-Research-Skills/docs/search.html">Search AERS skills online</a> &nbsp;·&nbsp; <a href="https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills/blob/main/README-en.md">Install and usage docs</a>
+</p>
 
 ---
 
@@ -117,11 +145,11 @@ Every crew member is only as good as its tools. The rest of this page is the ski
 
 ### Featured Skills
 
+> 🏆 **#1 for social science** &nbsp;·&nbsp; **[brycewang-stanford/Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)** &nbsp;·&nbsp; ~5.1k stars &nbsp;·&nbsp; 🧩 bundled
+> The go-to skill library for **empirical social science**, covering **8 social-science disciplines**: 1,100+ benchmarked, security-audited skills of its own plus a curated map of 23,000+ skills across 119 repos, from identification strategy and data cleaning to regression tables and a reproducible paper. Pair it with [`skills/stata-code`](skills/stata-code) to run DiD / IV / RDD in Stata straight from your agent. Vendored here at [`skills/empirical-research-skills`](skills/empirical-research-skills).
+
 > **[Imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills)** &nbsp;·&nbsp; ~58.2k stars &nbsp;·&nbsp; 🧩 bundled
 > Academic Research Skills for Claude Code — a full **research → write → review → revise → finalize** pipeline, covering literature review and peer review. Vendored here at [`skills/academic-research-skills`](skills/academic-research-skills).
-
-> 🏆 **#1 for social science** &nbsp;·&nbsp; **[brycewang-stanford/Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)** &nbsp;·&nbsp; ~5.1k stars &nbsp;·&nbsp; 🧩 bundled
-> The go-to skill library for **empirical social science**: **8 social-science disciplines**: 1,100+ benchmarked, security-audited skills of its own plus a curated map of 23,000+ skills across 119 repos, from identification strategy and data cleaning to regression tables and a reproducible paper. Pair it with [`skills/stata-code`](skills/stata-code) to run DiD / IV / RDD in Stata straight from your agent. Vendored here at [`skills/empirical-research-skills`](skills/empirical-research-skills).
 
 ---
 

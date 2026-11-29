@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills"><img src="https://img.shields.io/github/stars/brycewang-stanford/Auto-Empirical-Research-Skills?style=for-the-badge&label=%E6%97%97%E8%88%B0%20AERS%20%E2%AD%90&labelColor=1f2330&color=ffb000" alt="AERS stars"></a>
   <a href="#-认识你的免费助研团"><img src="https://img.shields.io/badge/助研团-v0.2-7c5cff?style=for-the-badge&labelColor=1f2330" alt="助研团 v0.2"></a>
   <a href="#-研究技能与插件合集"><img src="https://img.shields.io/badge/已收录_skills-6%2C089-ff4e88?style=for-the-badge&labelColor=1f2330" alt="已收录 6,089 个 skills"></a>
 </p>
@@ -31,7 +32,7 @@
 
 <p align="center"><a href="README_EN.md">English</a> · <b>简体中文</b></p>
 
-<p align="center">🌐 在线浏览：<a href="https://brycewang-stanford.github.io/Free-Research-Crew/site/scoreboard.html">助研团成绩榜</a> · <a href="https://brycewang-stanford.github.io/Free-Research-Crew/site/">技能目录</a></p>
+<p align="center">🌐 在线浏览：<a href="https://brycewang-stanford.github.io/Free-Research-Crew/site/scoreboard.html">助研团成绩榜</a> · <a href="https://brycewang-stanford.github.io/Free-Research-Crew/site/">技能目录</a> · <a href="https://brycewang-stanford.github.io/Auto-Empirical-Research-Skills/docs/search.html">AERS 技能搜索</a></p>
 
 
 <div align="center">
@@ -50,6 +51,33 @@
   <strong>Stanford REAP × StatsPAI</strong> · 实证研究 AI 工具的学术工业级产品<br/>
   <sub>由斯坦福实证研究方法论团队打造，与 AERS、StatsPAI 同源维护</sub>
 </div>
+
+---
+
+## ⭐ 旗舰仓库：AERS · 实证研究智能体技能大全
+
+<p align="center">
+  <a href="https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills"><img src="https://raw.githubusercontent.com/brycewang-stanford/Auto-Empirical-Research-Skills/main/images/aers-readme-cover-cn.png" alt="AERS 实证研究智能体技能大全：从数据清洗到顶刊投稿" width="100%"></a>
+</p>
+
+> 🏆 **社会科学第一** &nbsp;·&nbsp; **[Auto-Empirical-Research-Skills (AERS)](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)** 是我们的旗舰仓库 &nbsp;·&nbsp; ~5.1k ⭐
+
+做**社会科学实证研究**，从这里开始：
+
+- **覆盖 8 大社会科学学科** —— 自带 1,100+ 个经过基准测试与安全审计的技能，另附一张涵盖 119 个仓库、23,000+ 个技能的精选地图。
+- **全流程** —— 文献综述、数据清洗、因果识别、估计、稳健性、表格图表、写作、复现包、审稿与投稿。
+- **Python / Stata / R** —— 三套分析流水线，外加面向 AER / AEJ 投稿的整套技能。
+- **助研团社科赛道的技能库** —— 各角色按步骤调用（见 [`crew/tracks/social-science.md`](crew/tracks/social-science.md#aers-skills)）。
+
+```bash
+claude plugin marketplace add brycewang-stanford/Auto-Empirical-Research-Skills
+claude plugin install aer-skills@auto-empirical-research-skills
+claude plugin install empirical-analysis-python@auto-empirical-research-skills  # -stata / -r
+```
+
+<p align="center">
+  <a href="https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills"><b>⭐ 给 AERS 点 Star</b></a> &nbsp;·&nbsp; <a href="https://brycewang-stanford.github.io/Auto-Empirical-Research-Skills/docs/search.html">在线搜索 AERS 技能</a> &nbsp;·&nbsp; <a href="https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills#readme">安装与使用文档</a>
+</p>
 
 ---
 
@@ -117,11 +145,11 @@ claude plugin install crew@free-research-crew
 
 ### ⭐ 重点技能
 
+> 🏆 **社会科学第一** &nbsp;·&nbsp; **[brycewang-stanford/Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)** &nbsp;·&nbsp; ~5.1k ⭐ &nbsp;·&nbsp; 🧩 已收录
+> **社科实证研究**首选技能库：覆盖 **8 大社会科学学科**，自带 1,100+ 个经过基准测试与安全审计的实证研究技能，外加一张涵盖 119 个仓库、23,000+ 个技能的精选地图；从识别策略、数据清洗到回归表格与可复现论文全流程。搭配 [`skills/stata-code`](skills/stata-code)，可直接让智能体在 Stata 中跑 DiD / IV / RDD。收录于 [`skills/empirical-research-skills`](skills/empirical-research-skills)。
+
 > **[Imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills)** &nbsp;·&nbsp; ~58.2k ⭐ &nbsp;·&nbsp; 🧩 已收录
 > 面向 Claude Code 的学术研究技能集 —— 完整的 **research → write → review → revise → finalize** 流水线，覆盖文献综述与同行评审。收录于 [`skills/academic-research-skills`](skills/academic-research-skills)。
-
-> 🏆 **社会科学第一** &nbsp;·&nbsp; **[brycewang-stanford/Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)** &nbsp;·&nbsp; ~5.1k ⭐ &nbsp;·&nbsp; 🧩 已收录
-> **社科实证研究**首选技能库：覆盖 **8 大社会科学学科**：自带 1,100+ 个经过基准测试与安全审计的实证研究技能，外加一张涵盖 119 个仓库、23,000+ 个技能的精选地图；从识别策略、数据清洗到回归表格与可复现论文全流程。搭配 [`skills/stata-code`](skills/stata-code)，可直接让智能体在 Stata 中跑 DiD / IV / RDD。收录于 [`skills/empirical-research-skills`](skills/empirical-research-skills)。
 
 ---
 
