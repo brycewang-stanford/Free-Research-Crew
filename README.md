@@ -60,7 +60,7 @@
   <a href="https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills"><img src="https://raw.githubusercontent.com/brycewang-stanford/Auto-Empirical-Research-Skills/main/images/aers-readme-cover-cn.png" alt="AERS 实证研究智能体技能大全：从数据清洗到顶刊投稿" width="100%"></a>
 </p>
 
-> 🏆 **社会科学第一** &nbsp;·&nbsp; **[Auto-Empirical-Research-Skills (AERS)](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)** 是我们的旗舰仓库 &nbsp;·&nbsp; ~5.1k ⭐
+> 🏆 **社会科学第一** &nbsp;·&nbsp; **[Auto-Empirical-Research-Skills (AERS)](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)** 是我们的旗舰仓库 &nbsp;·&nbsp; ~5.3k ⭐
 
 做**社会科学实证研究**，从这里开始：
 
@@ -145,10 +145,10 @@ claude plugin install crew@free-research-crew
 
 ### ⭐ 重点技能
 
-> 🏆 **社会科学第一** &nbsp;·&nbsp; **[brycewang-stanford/Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)** &nbsp;·&nbsp; ~5.1k ⭐ &nbsp;·&nbsp; 🧩 已收录
+> 🏆 **社会科学第一** &nbsp;·&nbsp; **[brycewang-stanford/Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)** &nbsp;·&nbsp; ~5.3k ⭐ &nbsp;·&nbsp; 🧩 已收录
 > **社科实证研究**首选技能库：覆盖 **8 大社会科学学科**，自带 1,100+ 个经过基准测试与安全审计的实证研究技能，外加一张涵盖 119 个仓库、23,000+ 个技能的精选地图；从识别策略、数据清洗到回归表格与可复现论文全流程。搭配 [`skills/stata-code`](skills/stata-code)，可直接让智能体在 Stata 中跑 DiD / IV / RDD。收录于 [`skills/empirical-research-skills`](skills/empirical-research-skills)。
 
-> **[Imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills)** &nbsp;·&nbsp; ~58.2k ⭐ &nbsp;·&nbsp; 🧩 已收录
+> **[Imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills)** &nbsp;·&nbsp; ~59.1k ⭐ &nbsp;·&nbsp; 🧩 已收录
 > 面向 Claude Code 的学术研究技能集 —— 完整的 **research → write → review → revise → finalize** 流水线，覆盖文献综述与同行评审。收录于 [`skills/academic-research-skills`](skills/academic-research-skills)。
 
 ---
@@ -156,30 +156,30 @@ claude plugin install crew@free-research-crew
 ## 🏆 Star 排行榜 Top 20
 
 <!-- TOP20:START -->
-> 按 GitHub star 数排名的前 20 个已收录仓库，由 [`scripts/update-stars.py`](scripts/update-stars.py) 每周自动刷新（最近：2026-11-23）。完整榜单见 [STARS.md](STARS.md)。
+> 按 GitHub star 数排名的前 20 个已收录仓库，由 [`scripts/update-stars.py`](scripts/update-stars.py) 每周自动刷新（最近：2026-11-30）。完整榜单见 [STARS.md](STARS.md)。
 
 | # | 仓库 | ⭐ Stars | 类别 | 收录位置 |
 |:-:|---|--:|:-:|---|
-| 🥇 | [bytedance/deer-flow](https://github.com/bytedance/deer-flow) | 85.7k | 系统 | [`systems/deer-flow`](systems/deer-flow) |
-| 🥈 | [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | 73.3k | 技能 | [`skills/last30days`](skills/last30days) |
-| 🥉 | [Imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills) | 58.2k | 技能 | [`skills/academic-research-skills`](skills/academic-research-skills) |
-| 4 | [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) | 58.2k | 技能 | [`skills/scientific-agent-skills`](skills/scientific-agent-skills) |
-| 5 | [Yuan1z0825/nature-skills](https://github.com/Yuan1z0825/nature-skills) | 54.7k | 技能 | [`skills/nature-skills`](skills/nature-skills) |
-| 6 | [stanford-oval/storm](https://github.com/stanford-oval/storm) | 31.9k | 系统 | [`systems/storm`](systems/storm) |
-| 7 | [assafelovic/gpt-researcher](https://github.com/assafelovic/gpt-researcher) | 30.9k | 系统 | [`systems/gpt-researcher`](systems/gpt-researcher) |
-| 8 | [dzhng/deep-research](https://github.com/dzhng/deep-research) | 19.9k | 系统 | [`systems/deep-research`](systems/deep-research) |
-| 9 | [wanshuiyin/Auto-claude-code-research-in-sleep](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep) | 19.7k | 技能 | [`skills/aris`](skills/aris) |
+| 🥇 | [bytedance/deer-flow](https://github.com/bytedance/deer-flow) | 86.0k | 系统 | [`systems/deer-flow`](systems/deer-flow) |
+| 🥈 | [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | 78.0k | 技能 | [`skills/last30days`](skills/last30days) |
+| 🥉 | [Imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills) | 59.1k | 技能 | [`skills/academic-research-skills`](skills/academic-research-skills) |
+| 4 | [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) | 59.1k | 技能 | [`skills/scientific-agent-skills`](skills/scientific-agent-skills) |
+| 5 | [Yuan1z0825/nature-skills](https://github.com/Yuan1z0825/nature-skills) | 55.6k | 技能 | [`skills/nature-skills`](skills/nature-skills) |
+| 6 | [stanford-oval/storm](https://github.com/stanford-oval/storm) | 32.0k | 系统 | [`systems/storm`](systems/storm) |
+| 7 | [assafelovic/gpt-researcher](https://github.com/assafelovic/gpt-researcher) | 31.0k | 系统 | [`systems/gpt-researcher`](systems/gpt-researcher) |
+| 8 | [wanshuiyin/Auto-claude-code-research-in-sleep](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep) | 20.2k | 技能 | [`skills/aris`](skills/aris) |
+| 9 | [dzhng/deep-research](https://github.com/dzhng/deep-research) | 19.9k | 系统 | [`systems/deep-research`](systems/deep-research) |
 | 10 | [HKUDS/DeepCode](https://github.com/HKUDS/DeepCode) | 16.9k | 系统 | [`systems/deepcode`](systems/deepcode) |
-| 11 | [SakanaAI/AI-Scientist](https://github.com/SakanaAI/AI-Scientist) | 15.0k | 系统 | [`systems/ai-scientist`](systems/ai-scientist) |
-| 12 | [Imbad0202/academic-research-skills-codex](https://github.com/Imbad0202/academic-research-skills-codex) | 15.0k | 技能 | [`skills/academic-research-skills-codex`](skills/academic-research-skills-codex) |
-| 13 | [aiming-lab/AutoResearchClaw](https://github.com/aiming-lab/AutoResearchClaw) | 14.9k | 系统 | [`systems/autoresearchclaw`](systems/autoresearchclaw) |
-| 14 | [Orchestra-Research/AI-Research-SKILLs](https://github.com/Orchestra-Research/AI-Research-SKILLs) | 14.8k | 技能 | [`skills/ai-research-skills`](skills/ai-research-skills) |
-| 15 | [HKUSTDial/Supervisor-Skills](https://github.com/HKUSTDial/Supervisor-Skills) | 13.4k | 技能 | [`skills/supervisor-skills`](skills/supervisor-skills) |
+| 11 | [Imbad0202/academic-research-skills-codex](https://github.com/Imbad0202/academic-research-skills-codex) | 15.3k | 技能 | [`skills/academic-research-skills-codex`](skills/academic-research-skills-codex) |
+| 12 | [SakanaAI/AI-Scientist](https://github.com/SakanaAI/AI-Scientist) | 15.1k | 系统 | [`systems/ai-scientist`](systems/ai-scientist) |
+| 13 | [aiming-lab/AutoResearchClaw](https://github.com/aiming-lab/AutoResearchClaw) | 15.0k | 系统 | [`systems/autoresearchclaw`](systems/autoresearchclaw) |
+| 14 | [Orchestra-Research/AI-Research-SKILLs](https://github.com/Orchestra-Research/AI-Research-SKILLs) | 14.9k | 技能 | [`skills/ai-research-skills`](skills/ai-research-skills) |
+| 15 | [HKUSTDial/Supervisor-Skills](https://github.com/HKUSTDial/Supervisor-Skills) | 13.9k | 技能 | [`skills/supervisor-skills`](skills/supervisor-skills) |
 | 16 | [langchain-ai/open_deep_research](https://github.com/langchain-ai/open_deep_research) | 12.7k | 系统 | [`systems/open-deep-research`](systems/open-deep-research) |
 | 17 | [companion-inc/feynman](https://github.com/companion-inc/feynman) | 10.2k | 技能 | [`skills/feynman`](skills/feynman) |
-| 18 | [Future-House/paper-qa](https://github.com/Future-House/paper-qa) | 9.6k | 系统 | [`systems/paper-qa`](systems/paper-qa) |
-| 19 | [LearningCircuit/local-deep-research](https://github.com/LearningCircuit/local-deep-research) | 9.6k | 系统 | [`systems/local-deep-research`](systems/local-deep-research) |
-| 20 | [Master-cai/Research-Paper-Writing-Skills](https://github.com/Master-cai/Research-Paper-Writing-Skills) | 8.5k | 技能 | [`skills/paper-writing-skills`](skills/paper-writing-skills) |
+| 18 | [Future-House/paper-qa](https://github.com/Future-House/paper-qa) | 9.7k | 系统 | [`systems/paper-qa`](systems/paper-qa) |
+| 19 | [LearningCircuit/local-deep-research](https://github.com/LearningCircuit/local-deep-research) | 9.7k | 系统 | [`systems/local-deep-research`](systems/local-deep-research) |
+| 20 | [Master-cai/Research-Paper-Writing-Skills](https://github.com/Master-cai/Research-Paper-Writing-Skills) | 8.7k | 技能 | [`skills/paper-writing-skills`](skills/paper-writing-skills) |
 <!-- TOP20:END -->
 
 ---
@@ -237,11 +237,11 @@ cd Free-Research-Crew
 | 项目 | ⭐ | 技术栈 | 说明 |
 |---|---|---|---|
 | [karpathy/autoresearch](https://github.com/karpathy/autoresearch) | ~98.1k | Python | Karpathy 的过夜研究循环：AI 智能体在单卡 nanochat LLM 训练上自动提出、运行并评估实验。 |
-| [SakanaAI/AI-Scientist](https://github.com/SakanaAI/AI-Scientist) | ~15.0k | Python | 提想法、跑实验、写论文并自动评审。 |
-| [aiming-lab/AutoResearchClaw](https://github.com/aiming-lab/AutoResearchClaw) | ~14.9k | Agent | 全自主、自进化研究，从想法到论文。 |
-| [SakanaAI/AI-Scientist-v2](https://github.com/SakanaAI/AI-Scientist-v2) | ~7.5k | Python | v2 —— 智能体树搜索，产出 workshop 级论文，更少模板约束。 |
-| [alphaXiv/OpenResearch](https://github.com/alphaXiv/OpenResearch) 🧩 | ~8.5k | Rust · TS | 把 Claude Code / Codex / OpenCode / Cursor 变成研究智能体；本地优先，每次运行一个 git worktree。自带可关闭的遥测。 |
-| [SamuelSchmidgall/AgentLaboratory](https://github.com/SamuelSchmidgall/AgentLaboratory) | ~5.9k | Python | LLM 智能体充当研究助理，覆盖完整流水线。 |
+| [SakanaAI/AI-Scientist](https://github.com/SakanaAI/AI-Scientist) | ~15.1k | Python | 提想法、跑实验、写论文并自动评审。 |
+| [aiming-lab/AutoResearchClaw](https://github.com/aiming-lab/AutoResearchClaw) | ~15.0k | Agent | 全自主、自进化研究，从想法到论文。 |
+| [SakanaAI/AI-Scientist-v2](https://github.com/SakanaAI/AI-Scientist-v2) | ~7.6k | Python | v2 —— 智能体树搜索，产出 workshop 级论文，更少模板约束。 |
+| [alphaXiv/OpenResearch](https://github.com/alphaXiv/OpenResearch) 🧩 | ~8.6k | Rust · TS | 把 Claude Code / Codex / OpenCode / Cursor 变成研究智能体；本地优先，每次运行一个 git worktree。自带可关闭的遥测。 |
+| [SamuelSchmidgall/AgentLaboratory](https://github.com/SamuelSchmidgall/AgentLaboratory) | ~6.0k | Python | LLM 智能体充当研究助理，覆盖完整流水线。 |
 | [HKUDS/AI-Researcher](https://github.com/HKUDS/AI-Researcher) | ~5.9k | Python | NeurIPS 2025 —— 自主科学创新，从想法到论文。 |
 | [sapientinc/PRAXIST](https://github.com/sapientinc/PRAXIST) | ~5.5k | Python | 面向可度量、可计算机执行研究的并行研究体系统。Fair Source 许可（非 OSI），仅列出。 |
 | [aipoch/open-science](https://github.com/aipoch/open-science) | ~5.3k | TypeScript | 开源、本地优先的科研工作台（Claude Science 式），含技能、MCP 工具与 Python/R 执行。属应用形态，仅列出。 |
@@ -252,9 +252,9 @@ cd Free-Research-Crew
 | [InternScience/InternAgent](https://github.com/InternScience/InternAgent) | ~1.5k | Python | 统一 agentic 框架，面向长时程、跨领域的自主科学发现。 |
 | [K-Dense-AI/k-dense-byok](https://github.com/K-Dense-AI/k-dense-byok) | ~1.4k | TypeScript | 基于已收录 scientific-agent-skills 的桌面 AI 合作科学家。与已收录包强绑定，仅列出。 |
 | [OpenRaiser/NanoResearch](https://github.com/OpenRaiser/NanoResearch) | ~1.3k | Python | 轻量级自主 AI 研究助手（skills/agent 驱动），从选题到端到端研究。 |
-| [SakanaAI/AI-Scientist-v3](https://github.com/SakanaAI/AI-Scientist-v3) 🧩 | ~751 | Python · Docker | v3「智能体科学家」：以技能驱动、Docker 隔离的六阶段流水线编排编码智能体（arXiv 2610.18933）。 |
+| [SakanaAI/AI-Scientist-v3](https://github.com/SakanaAI/AI-Scientist-v3) 🧩 | ~802 | Python · Docker | v3「智能体科学家」：以技能驱动、Docker 隔离的六阶段流水线编排编码智能体（arXiv 2610.18933）。 |
 | [zhu-minjun/Researcher](https://github.com/zhu-minjun/Researcher) | ~406 | Python | CycleResearcher —— 通过自动评审改进自动研究的迭代循环。 |
-| [Sibyl-Research-Team/AutoResearch-SibylSystem](https://github.com/Sibyl-Research-Team/AutoResearch-SibylSystem) | ~290 | Claude Code | 自进化自主研究系统，原生构建于 Claude Code。 |
+| [Sibyl-Research-Team/AutoResearch-SibylSystem](https://github.com/Sibyl-Research-Team/AutoResearch-SibylSystem) | ~291 | Claude Code | 自进化自主研究系统，原生构建于 Claude Code。 |
 | [ulab-uiuc/research-town](https://github.com/ulab-uiuc/research-town) | ~217 | Python | ICML 2025 —— 模拟人类科研社区的多智能体。 |
 | [tsinghua-fib-lab/OmniScientist](https://github.com/tsinghua-fib-lab/OmniScientist) | ~207 | Python | AI 科学家生态，编码人类科研基建以自动化想法、文献、实验与写作。 |
 
@@ -264,13 +264,13 @@ cd Free-Research-Crew
 
 | 项目 | ⭐ | 技术栈 | 说明 |
 |---|---|---|---|
-| [bytedance/deer-flow](https://github.com/bytedance/deer-flow) | ~85.7k | LangGraph | 深度研究，支持人机协同。 |
-| [stanford-oval/storm](https://github.com/stanford-oval/storm) | ~31.9k | Python | 维基百科式长篇报告合成（斯坦福）。 |
-| [assafelovic/gpt-researcher](https://github.com/assafelovic/gpt-researcher) | ~30.9k | Python | 规划 → 抓取 → 带引用报告。经典之作。 |
+| [bytedance/deer-flow](https://github.com/bytedance/deer-flow) | ~86.0k | LangGraph | 深度研究，支持人机协同。 |
+| [stanford-oval/storm](https://github.com/stanford-oval/storm) | ~32.0k | Python | 维基百科式长篇报告合成（斯坦福）。 |
+| [assafelovic/gpt-researcher](https://github.com/assafelovic/gpt-researcher) | ~31.0k | Python | 规划 → 抓取 → 带引用报告。经典之作。 |
 | [dzhng/deep-research](https://github.com/dzhng/deep-research) | ~19.9k | TypeScript | 最简实现的迭代式深度研究智能体，能自我修正研究方向。 |
 | [langchain-ai/open_deep_research](https://github.com/langchain-ai/open_deep_research) | ~12.7k | LangGraph | 开源、可配置的深度研究智能体。 |
-| [Future-House/paper-qa](https://github.com/Future-House/paper-qa) | ~9.6k | Python | PaperQA2 —— 对科学 PDF 做高准确率、带引用的 RAG 问答。 |
-| [LearningCircuit/local-deep-research](https://github.com/LearningCircuit/local-deep-research) | ~9.6k | Python | 本地、隐私优先的深度研究；接入 arXiv + PubMed，SimpleQA 约 95%。 |
+| [Future-House/paper-qa](https://github.com/Future-House/paper-qa) | ~9.7k | Python | PaperQA2 —— 对科学 PDF 做高准确率、带引用的 RAG 问答。 |
+| [LearningCircuit/local-deep-research](https://github.com/LearningCircuit/local-deep-research) | ~9.7k | Python | 本地、隐私优先的深度研究；接入 arXiv + PubMed，SimpleQA 约 95%。 |
 | [nickscamara/open-deep-research](https://github.com/nickscamara/open-deep-research) | ~6.3k | TypeScript | 开源深度研究复刻，基于 Firecrawl 抓取的网页数据推理。 |
 | [HKUDS/Auto-Deep-Research](https://github.com/HKUDS/Auto-Deep-Research) | ~1.8k | Agent | 低成本、全自动的个人研究助手。 |
 | [AkariAsai/OpenScholar](https://github.com/AkariAsai/OpenScholar) | ~1.7k | Python | 检索增强的科学文献综合系统，生成带引用的答案（AllenAI/UW）。 |
@@ -284,14 +284,14 @@ cd Free-Research-Crew
 | 项目 | ⭐ | 技术栈 | 说明 |
 |---|---|---|---|
 | [HKUDS/DeepCode](https://github.com/HKUDS/DeepCode) | ~16.9k | Python | 开源智能编码：论文转代码（Paper2Code）+ Text2Web + Text2Backend。 |
-| [going-doer/Paper2Code](https://github.com/going-doer/Paper2Code) | ~5.0k | Python | PaperCoder —— 将 ML 论文自动转为可运行的代码仓库。 |
-| [ruc-datalab/DeepAnalyze](https://github.com/ruc-datalab/DeepAnalyze) 🧩 | ~4.8k | Python | 号称首个自主数据科学 agentic LLM：自动分析海量数据并一键生成专业分析报告。 |
+| [going-doer/Paper2Code](https://github.com/going-doer/Paper2Code) | ~5.1k | Python | PaperCoder —— 将 ML 论文自动转为可运行的代码仓库。 |
+| [ruc-datalab/DeepAnalyze](https://github.com/ruc-datalab/DeepAnalyze) 🧩 | ~4.9k | Python | 号称首个自主数据科学 agentic LLM：自动分析海量数据并一键生成专业分析报告。 |
 | [TheBlewish/Automated-AI-Web-Researcher-Ollama](https://github.com/TheBlewish/Automated-AI-Web-Researcher-Ollama) | ~3.0k | Ollama | 基于本地 LLM 的自动网络研究员。 |
 | [starpig1129/DATAGEN](https://github.com/starpig1129/DATAGEN) | ~1.8k | LangGraph | AI 驱动的多智能体研究助手，自动化假设生成、数据分析与报告写作。 |
 | [WecoAI/aideml](https://github.com/WecoAI/aideml) | ~1.6k | Python | AIDE —— ML 工程智能体，把建模当作代码优化搜索。 |
 | [Xiangyue-Zhang/auto-deep-researcher-24x7](https://github.com/Xiangyue-Zhang/auto-deep-researcher-24x7) | ~1.1k | Agent | 7×24 跑深度学习实验，Leader-Worker，常量内存。 |
 | [RUC-NLPIR/Arbor](https://github.com/RUC-NLPIR/Arbor) 🧩 | ~1.2k | Python | 通用自主研究智能体：以假设树驱动实验迭代优化，附带 Codex/Claude 技能套件。 |
-| [Just-Curieous/Curie](https://github.com/Just-Curieous/Curie) | ~375 | Python | 严谨、可复现的 ML 研究实验智能体。 |
+| [Just-Curieous/Curie](https://github.com/Just-Curieous/Curie) | ~373 | Python | 严谨、可复现的 ML 研究实验智能体。 |
 | [snap-stanford/POPPER](https://github.com/snap-stanford/POPPER) | ~308 | Python | 自动化假设检验：基于波普尔「序贯证伪」思想的多智能体框架（Stanford SNAP）。 |
 
 ## 🔬 领域科学智能体
@@ -302,9 +302,9 @@ cd Free-Research-Crew
 |---|---|---|---|
 | [snap-stanford/Biomni](https://github.com/snap-stanford/Biomni) | ~4.1k | 生物医学 | 通用生物医学 AI 智能体，覆盖 150+ 工具/数据库。 |
 | [ur-whitelab/chemcrow-public](https://github.com/ur-whitelab/chemcrow-public) | ~971 | 化学 | 面向合成、药物发现、材料的 LLM 化学智能体。 |
-| [zou-group/virtual-lab](https://github.com/zou-group/virtual-lab) | ~775 | 多智能体 | 一支 LLM「科学家」团队开展跨学科研究（斯坦福）。 |
-| [Future-House/robin](https://github.com/Future-House/robin) | ~764 | 生物医学 | 多智能体科学发现；提出并验证了干性 AMD 候选药。 |
-| [lamm-mit/SciAgentsDiscovery](https://github.com/lamm-mit/SciAgentsDiscovery) | ~643 | 材料 | MIT —— 多智能体自动科学发现与假设生成。 |
+| [zou-group/virtual-lab](https://github.com/zou-group/virtual-lab) | ~778 | 多智能体 | 一支 LLM「科学家」团队开展跨学科研究（斯坦福）。 |
+| [Future-House/robin](https://github.com/Future-House/robin) | ~767 | 生物医学 | 多智能体科学发现；提出并验证了干性 AMD 候选药。 |
+| [lamm-mit/SciAgentsDiscovery](https://github.com/lamm-mit/SciAgentsDiscovery) | ~644 | 材料 | MIT —— 多智能体自动科学发现与假设生成。 |
 | [GENTEL-lab/OriGene](https://github.com/GENTEL-lab/OriGene) | ~230 | 生物医学 | 自进化多智能体「虚拟疾病生物学家」，机制引导的治疗靶点发现（非商用许可）。 |
 | [gomesgroup/coscientist](https://github.com/gomesgroup/coscientist) | ~215 | 化学 | 基于 LLM 的自主化学研究（Nature 2023）。 |
 
@@ -314,19 +314,19 @@ cd Free-Research-Crew
 
 | 项目 | ⭐ | 技术栈 | 说明 |
 |---|---|---|---|
-| [Imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills) 🧩 ⭐ | ~58.2k | Claude Code · Python | **重点。** 学术研究 → 写作 → 评审 → 修订 → 定稿流水线。 |
-| [Yuan1z0825/nature-skills](https://github.com/Yuan1z0825/nature-skills) 🧩 | ~54.7k | Claude Code · Python | Nature 级学术表达 + 科研绘图，Claude 与 Codex 双支持。 |
-| [wanshuiyin/Auto-claude-code-research-in-sleep](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep) 🧩 | ~19.7k | Markdown skills | ARIS —— 跨模型互审循环、想法发现、实验自动化，无框架锁定。 |
+| [Imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills) 🧩 ⭐ | ~59.1k | Claude Code · Python | **重点。** 学术研究 → 写作 → 评审 → 修订 → 定稿流水线。 |
+| [Yuan1z0825/nature-skills](https://github.com/Yuan1z0825/nature-skills) 🧩 | ~55.6k | Claude Code · Python | Nature 级学术表达 + 科研绘图，Claude 与 Codex 双支持。 |
+| [wanshuiyin/Auto-claude-code-research-in-sleep](https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep) 🧩 | ~20.2k | Markdown skills | ARIS —— 跨模型互审循环、想法发现、实验自动化，无框架锁定。 |
 | [companion-inc/feynman](https://github.com/companion-inc/feynman) 🧩 | ~10.2k | CLI · Codex · Claude Code | 开源 AI 研究 agent（CLI，基于 Pi + alphaXiv）：文献综述、深度研究、复现、同行评审等 20 个研究 skill，可装进 Codex/Claude。 |
 | [uditgoenka/autoresearch](https://github.com/uditgoenka/autoresearch) 🧩 | ~6.9k | Claude Code · Shell | Claude 自主研究 skill：受 Karpathy autoresearch 启发的自主目标迭代，内置命令安全护栏（拒绝 mkfs/dd/nc 等危险命令）。 |
 | [Galaxy-Dawn/claude-scholar](https://github.com/Galaxy-Dawn/claude-scholar) 🧩 | ~6.1k | Claude Code · MCP | 半自动科研助手；集成 Zotero + Obsidian + MCP。 |
-| [54yyyu/zotero-mcp](https://github.com/54yyyu/zotero-mcp) 🧩 | ~6.0k | MCP · Python | 把 Zotero 文献库接入任意 MCP 智能体：讨论论文、生成摘要、分析引用。 |
-| [brycewang-stanford/Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills) 🧩 | ~5.1k | Claude Code · Codex | **🏆 社会科学第一。** 1,100+ 个实证研究技能，外加 23,000+ 个技能的生态地图，覆盖 8 大社科学科。 |
+| [54yyyu/zotero-mcp](https://github.com/54yyyu/zotero-mcp) 🧩 | ~6.1k | MCP · Python | 把 Zotero 文献库接入任意 MCP 智能体：讨论论文、生成摘要、分析引用。 |
+| [brycewang-stanford/Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills) 🧩 | ~5.3k | Claude Code · Codex | **🏆 社会科学第一。** 1,100+ 个实证研究技能，外加 23,000+ 个技能的生态地图，覆盖 8 大社科学科。 |
 | [Norman-bury/research-writing-skill](https://github.com/Norman-bury/research-writing-skill) 🧩 | ~3.7k | Claude Code · Python | 中文社区热门科研写作助手：论文结构、润色、图表文字与投稿准备。 |
 | [Adkid-Zephyr/anti-defensive-writing-Skill](https://github.com/Adkid-Zephyr/anti-defensive-writing-Skill) | ~3.5k | Agent Skills | 极致轻量的“反防御性写作”学术写作原则（中英）。偏提示词形态，仅列出。 |
-| [google-deepmind/science-skills](https://github.com/google-deepmind/science-skills) 🧩 | ~3.5k | Agent Skills · Python | Google DeepMind 官方科学技能包——40 个接地气、省 token 的技能，接入 AlphaGenome、AFDB、UniProt 等 30+ 数据库与工具。 |
+| [google-deepmind/science-skills](https://github.com/google-deepmind/science-skills) 🧩 | ~3.6k | Agent Skills · Python | Google DeepMind 官方科学技能包——40 个接地气、省 token 的技能，接入 AlphaGenome、AFDB、UniProt 等 30+ 数据库与工具。 |
 | [blazickjp/arxiv-mcp-server](https://github.com/blazickjp/arxiv-mcp-server) 🧩 | ~3.3k | MCP | 在任意支持 MCP 的智能体中直接检索与抓取 arXiv 论文。 |
-| [mikubaka88/CCFA-Skills](https://github.com/mikubaka88/CCFA-Skills) 🧩 | ~4.0k | Claude Code · LaTeX | 面向 CCF-A 顶会论文的技能族：研究主线、选题评审、实验设计、诚信审计与 LaTeX 模板。 |
+| [mikubaka88/CCFA-Skills](https://github.com/mikubaka88/CCFA-Skills) 🧩 | ~4.5k | Claude Code · LaTeX | 面向 CCF-A 顶会论文的技能族：研究主线、选题评审、实验设计、诚信审计与 LaTeX 模板。 |
 | [openags/paper-search-mcp](https://github.com/openags/paper-search-mcp) 🧩 | ~3.2k | MCP · Python | 跨 arXiv/PubMed/bioRxiv/medRxiv 等多源检索与下载论文的 MCP + CLI + skills。 |
 | [K-Dense-AI/claude-scientific-writer](https://github.com/K-Dense-AI/claude-scientific-writer) 🧩 | ~2.6k | Claude Code · Python | 通用型科研写作助手。 |
 | [AIScientists-Dev/academic-humanizer](https://github.com/AIScientists-Dev/academic-humanizer) | ~2.2k | Claude · Codex · MorphMind | 去除论文与 NSF/NIH 基金申请中的「AI 味」，保留学术语气并把论点绑定到证据。 |
@@ -335,30 +335,30 @@ cd Free-Research-Crew
 | [lishix520/academic-paper-skills](https://github.com/lishix520/academic-paper-skills) 🧩 | ~1.5k | Claude Code · Python | 系统化的学术论文规划与写作框架。 |
 | [huangkiki/dailypaper-skills](https://github.com/huangkiki/dailypaper-skills) 🧩 | ~1.4k | Agent Skills · Python | 每日论文发现、批判性评读与互联研究笔记（中英双语）。 |
 | [LeonChaoX/qinyan-academic-skills](https://github.com/LeonChaoX/qinyan-academic-skills) | ~964 | Claude Code · Python | 「沁言」学术科研库 —— 177 个研究 Agent。 |
-| [mshumer/autonomous-researcher](https://github.com/mshumer/autonomous-researcher) 🧩 | ~826 | Agent | 轻量级自主研究智能体。 |
-| [andrehuang/research-companion](https://github.com/andrehuang/research-companion) 🧩 | ~727 | Claude Code | 战略型科研思考智能体：选题评估、项目分诊、头脑风暴。 |
-| [Light0305/Light-skills](https://github.com/Light0305/Light-skills) 🧩 | ~1.1k | Claude Code · Codex | 全流程科研技能包：28 个技能覆盖调研 → 写作 → 审稿 → 投稿，配套 9 个可核查知识库与对抗式自检。 |
+| [mshumer/autonomous-researcher](https://github.com/mshumer/autonomous-researcher) 🧩 | ~824 | Agent | 轻量级自主研究智能体。 |
+| [andrehuang/research-companion](https://github.com/andrehuang/research-companion) 🧩 | ~729 | Claude Code | 战略型科研思考智能体：选题评估、项目分诊、头脑风暴。 |
+| [Light0305/Light-skills](https://github.com/Light0305/Light-skills) 🧩 | ~1.2k | Claude Code · Codex | 全流程科研技能包：28 个技能覆盖调研 → 写作 → 审稿 → 投稿，配套 9 个可核查知识库与对抗式自检。 |
 | [anthropics/life-sciences](https://github.com/anthropics/life-sciences) | ~623 | Claude Code marketplace | 官方 Claude for Life Sciences 插件市场（scvi-tools、Nextflow、单细胞质控、临床方案）。无许可证文件，仅列出。 |
-| [Boom5426/Nature-Paper-Skills](https://github.com/Boom5426/Nature-Paper-Skills) 🧩 | ~692 | Claude Code · TeX | Nature 风格论文的起草、修订、审稿与返修技能。 |
-| [lllllllama/RigorPilot-Skills](https://github.com/lllllllama/RigorPilot-Skills) 🧩 | ~490 | Agent Skills · Python | 以 README 为起点的论文复现技能：受限执行、可审计证据链。 |
-| [NVIDIA-BioNeMo/bionemo-agent-toolkit](https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit) 🧩 | ~512 | Agent Skills · NIM | NVIDIA BioNeMo NIM 技能（Boltz-2、DiffDock、Evo2、GenMol、OpenFold3 等），面向 GPU 结构生物学与基因组学；技能文本为 CC-BY-4.0。 |
+| [Boom5426/Nature-Paper-Skills](https://github.com/Boom5426/Nature-Paper-Skills) 🧩 | ~709 | Claude Code · TeX | Nature 风格论文的起草、修订、审稿与返修技能。 |
+| [lllllllama/RigorPilot-Skills](https://github.com/lllllllama/RigorPilot-Skills) 🧩 | ~489 | Agent Skills · Python | 以 README 为起点的论文复现技能：受限执行、可审计证据链。 |
+| [NVIDIA-BioNeMo/bionemo-agent-toolkit](https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit) 🧩 | ~514 | Agent Skills · NIM | NVIDIA BioNeMo NIM 技能（Boltz-2、DiffDock、Evo2、GenMol、OpenFold3 等），面向 GPU 结构生物学与基因组学；技能文本为 CC-BY-4.0。 |
 | [EvoScientist/EvoSkills](https://github.com/EvoScientist/EvoSkills) | ~481 | Agent Skills | 面向 EvoScientist 式科学工作流的可安装技能与知识包。 |
 | [TobiasLee/Rebuttal-Skill](https://github.com/TobiasLee/Rebuttal-Skill) | ~480 | Agent Skills | 专门的审稿回复（rebuttal）技能，补上生态中的薄弱环节。无许可证，仅列出。 |
-| [jamditis/claude-skills-journalism](https://github.com/jamditis/claude-skills-journalism) 🧩 | ~459 | Claude Code | 新闻/媒体/学术交叉的技能集：事实核查、FOIA 申请、数据新闻、学术写作等 54 个 skill。 |
+| [jamditis/claude-skills-journalism](https://github.com/jamditis/claude-skills-journalism) 🧩 | ~468 | Claude Code | 新闻/媒体/学术交叉的技能集：事实核查、FOIA 申请、数据新闻、学术写作等 54 个 skill。 |
 | [lingzhi227/agent-research-skills](https://github.com/lingzhi227/agent-research-skills) | ~414 | Claude Code · Python | 系统化学术深度研究技能。 |
-| [K-Dense-AI/science-superpowers](https://github.com/K-Dense-AI/science-superpowers) 🧩 | ~376 | Agent Skills | 面向智能体的科研过程纪律——以预注册代替 TDD、可行性优先、异常排查。 |
+| [K-Dense-AI/science-superpowers](https://github.com/K-Dense-AI/science-superpowers) 🧩 | ~379 | Agent Skills | 面向智能体的科研过程纪律——以预注册代替 TDD、可行性优先、异常排查。 |
 | [LMDHQ-0420/ResearchPilot-Skills](https://github.com/LMDHQ-0420/ResearchPilot-Skills) | ~317 | Claude Code · Shell | 7 阶段自动化科研流程：方向探索、文献、想法、实验设计、代码、写作。 |
 | [guhaohao0991/PaperClaw](https://github.com/guhaohao0991/PaperClaw) | ~252 | OpenClaw · Python | 按主题生成论文检索—评审—批判专家 agent 的 OpenClaw skill。 |
 | [SNL-UCSB/paper-writing-skill](https://github.com/SNL-UCSB/paper-writing-skill) | ~240 | Claude Code · Shell | 编码实战编辑原则与 5 阶段写作流水线（Brainstorm → Draft 0 → Evaluate → Write → Compress）。 |
-| [ai4s-research/ai4s-skills](https://github.com/ai4s-research/ai4s-skills) 🧩 | ~275 | Claude Code · Python | 7 个「AI for Science」skill：主题探索 → 文献综述 → 可运行实验 → 写作 → 诚信审计。 |
+| [ai4s-research/ai4s-skills](https://github.com/ai4s-research/ai4s-skills) 🧩 | ~278 | Claude Code · Python | 7 个「AI for Science」skill：主题探索 → 文献综述 → 可运行实验 → 写作 → 诚信审计。 |
 | [Stars-OC/thesis-creator](https://github.com/Stars-OC/thesis-creator) | ~233 | Claude Code · Python | 中文论文写作 skill：内容、ER 图、流程图生成，含本科论文降 AIGC/降重优化。 |
 | [andrehuang/academic-writing-agents](https://github.com/andrehuang/academic-writing-agents) | ~218 | Claude Code | 多智能体编排，含 10 个专职写作 Agent。 |
-| [flonat/claude-research](https://github.com/flonat/claude-research) 🧩 | ~154 | Claude Code · Python | 面向 PhD 的完整科研基建：50 个 skills + agents + hooks + rules，含 /bib-validate、/pre-submission-report 等命令。 |
+| [flonat/claude-research](https://github.com/flonat/claude-research) 🧩 | ~155 | Claude Code · Python | 面向 PhD 的完整科研基建：50 个 skills + agents + hooks + rules，含 /bib-validate、/pre-submission-report 等命令。 |
 | [voidful/academic-skills](https://github.com/voidful/academic-skills) | ~136 | Claude · Codex · Gemini · TeX | 完整科研 skill 套件：论文阅读、想法生成、实验设计、证明/写作、同行评审。 |
-| [poemswe/co-researcher](https://github.com/poemswe/co-researcher) 🧩 | ~139 | Claude Code · Codex · Gemini CLI | 跨 Claude Code、Codex、Gemini CLI 的多平台学术研究套件，含专门 agent 与 CLI 工作流。 |
-| [brycewang-stanford/stata-code](https://github.com/brycewang-stanford/stata-code) 🧩 | ~57 | Python · MCP · VS Code | 面向实证研究的智能体 Stata 桥接器：在 Claude Code、Jupyter、VS Code 中跑 DiD / IV / RDD 与出版级表格，支持 StatsPAI 交叉验证。 |
+| [poemswe/co-researcher](https://github.com/poemswe/co-researcher) 🧩 | ~143 | Claude Code · Codex · Gemini CLI | 跨 Claude Code、Codex、Gemini CLI 的多平台学术研究套件，含专门 agent 与 CLI 工作流。 |
+| [brycewang-stanford/stata-code](https://github.com/brycewang-stanford/stata-code) 🧩 | ~56 | Python · MCP · VS Code | 面向实证研究的智能体 Stata 桥接器：在 Claude Code、Jupyter、VS Code 中跑 DiD / IV / RDD 与出版级表格，支持 StatsPAI 交叉验证。 |
 | [openags/auto-research](https://github.com/openags/auto-research) 🧩 | ~11 | Agent + UI | 跨领域通用「AI 科学家」。 |
-| [brycewang-stanford/md2](https://github.com/brycewang-stanford/md2) 🧩 | ~10 | Web · CLI · MCP | 一篇 Markdown，发遍公众号、知乎、小红书和 X：主题、小红书卡片、X 长推与封面。 |
+| [brycewang-stanford/md2](https://github.com/brycewang-stanford/md2) 🧩 | ~12 | Web · CLI · MCP | 一篇 Markdown，发遍公众号、知乎、小红书和 X：主题、小红书卡片、X 长推与封面。 |
 
 ## 📊 评测基准
 
@@ -368,17 +368,17 @@ cd Free-Research-Crew
 |---|---|---|---|
 | [openai/mle-bench](https://github.com/openai/mle-bench) | ~1.8k | ML 工程 | 衡量 AI 智能体的机器学习工程能力（75 个 Kaggle 式竞赛任务）。 |
 | [openai/frontier-evals](https://github.com/openai/frontier-evals) | ~1.3k | Paper replication | PaperBench（从零复现 ICML 论文）等 OpenAI 前沿评测的所在仓库。 |
-| [Ayanami0730/deep_research_bench](https://github.com/Ayanami0730/deep_research_bench) 🧩 | ~854 | Deep research | DeepResearch Bench——深度研究智能体事实上的标准榜单（报告质量 + 引用准确性）。 |
-| [snap-stanford/MLAgentBench](https://github.com/snap-stanford/MLAgentBench) | ~360 | ML 工程 | 智能体完成端到端 ML 实验任务。 |
+| [Ayanami0730/deep_research_bench](https://github.com/Ayanami0730/deep_research_bench) 🧩 | ~861 | Deep research | DeepResearch Bench——深度研究智能体事实上的标准榜单（报告质量 + 引用准确性）。 |
+| [snap-stanford/MLAgentBench](https://github.com/snap-stanford/MLAgentBench) | ~361 | ML 工程 | 智能体完成端到端 ML 实验任务。 |
 | [apexin-ai/ASI-Bench](https://github.com/apexin-ai/ASI-Bench) 🧩 | ~306 | Project-level research | 11 个领域 60 个项目级科研任务，逐级移除人类指导（B1–B4）。 |
-| [Future-House/aviary](https://github.com/Future-House/aviary) | ~289 | 科学智能体任务 | 面向挑战性科学任务的 language-agent gym（FutureHouse）。 |
+| [Future-House/aviary](https://github.com/Future-House/aviary) | ~291 | 科学智能体任务 | 面向挑战性科学任务的 language-agent gym（FutureHouse）。 |
 | [InternScience/ResearchClawBench](https://github.com/InternScience/ResearchClawBench) | ~271 | Re-discovery → new discovery | 10 个领域 40 个任务，以复现隐藏论文结论打分，可接入 Claude Code/Codex/OpenClaw。任务数据约 2.5 GB，仅列出。 |
 | [scicode-bench/SciCode](https://github.com/scicode-bench/SciCode) 🧩 | ~246 | 科学编程 | 挑战语言模型为真实科研级科学问题编写代码解法。 |
-| [OSU-NLP-Group/ScienceAgentBench](https://github.com/OSU-NLP-Group/ScienceAgentBench) | ~186 | 数据驱动科学 | 在真实科研任务上严格评测智能体。 |
+| [OSU-NLP-Group/ScienceAgentBench](https://github.com/OSU-NLP-Group/ScienceAgentBench) | ~188 | 数据驱动科学 | 在真实科研任务上严格评测智能体。 |
 | [allenai/discoverybench](https://github.com/allenai/discoverybench) | ~167 | 数据驱动发现 | LLM 能否从真实数据集中推导假设（AI2）。 |
 | [HKUST-KnowComp/NewtonBench](https://github.com/HKUST-KnowComp/NewtonBench) | ~159 | 科学定律发现 | ICLR 2026 —— 通过交互式实验评测 LLM 智能体的可泛化科学定律发现。 |
 | [Future-House/BixBench](https://github.com/Future-House/BixBench) | ~148 | 计算生物学 | 面向计算生物学/生信智能体的评测基准（FutureHouse）。 |
-| [allenai/asta-bench](https://github.com/allenai/asta-bench) 🧩 | ~144 | Scientific discovery | AI2 的 AstaBench（ICLR 2026）：覆盖科学发现全流程的 2,400+ 道题。 |
+| [allenai/asta-bench](https://github.com/allenai/asta-bench) 🧩 | ~145 | Scientific discovery | AI2 的 AstaBench（ICLR 2026）：覆盖科学发现全流程的 2,400+ 道题。 |
 | [facebookresearch/airs-bench](https://github.com/facebookresearch/airs-bench) | ~125 | AI research | 20 个端到端 ML 科研任务，以 SOTA 为基准打分。CC-BY-NC-4.0，仅列出。 |
 
 ## 📚 精选清单与综述
@@ -392,11 +392,11 @@ cd Free-Research-Crew
 | [tmgthb/Autonomous-Agents](https://github.com/tmgthb/Autonomous-Agents) | ~1.4k | 每日更新的自主智能体（LLM）研究论文清单。 |
 | [handsome-rich/Awesome-Auto-Research-Tools](https://github.com/handsome-rich/Awesome-Auto-Research-Tools) | ~1.3k | 启发本仓库的那份清单。 |
 | [DavidZWZ/Awesome-Deep-Research](https://github.com/DavidZWZ/Awesome-Deep-Research) | ~878 | ACL 2026 —— agentic 深度研究资源。 |
-| [worldbench/awesome-ai-auto-research](https://github.com/worldbench/awesome-ai-auto-research) | ~584 | 一份 AI auto-research 综述。 |
+| [worldbench/awesome-ai-auto-research](https://github.com/worldbench/awesome-ai-auto-research) | ~586 | 一份 AI auto-research 综述。 |
 | [modelscope/Awesome-Vibe-Research](https://github.com/modelscope/Awesome-Vibe-Research) 🧩 | ~478 | ModelScope 的开放共建「vibe research」仓库：覆盖科研全流程的 agents、skills、workflows 与工具（中英）。 |
 | [scienceaix/deepresearch](https://github.com/scienceaix/deepresearch) | ~436 | Deep Research 综述论文的配套清单。 |
-| [kael-odin/awesome-academic-research-skills](https://github.com/kael-odin/awesome-academic-research-skills) 🧩 | ~229 | 每日更新的学术科研 Agent Skill 仓库排行榜（Claude Code / Codex / OpenCode），附 JSON 数据。 |
-| [MinhaoXiong/awesome-automated-research](https://github.com/MinhaoXiong/awesome-automated-research) | ~127 | 自主研究系统精选清单。 |
+| [kael-odin/awesome-academic-research-skills](https://github.com/kael-odin/awesome-academic-research-skills) 🧩 | ~287 | 每日更新的学术科研 Agent Skill 仓库排行榜（Claude Code / Codex / OpenCode），附 JSON 数据。 |
+| [MinhaoXiong/awesome-automated-research](https://github.com/MinhaoXiong/awesome-automated-research) | ~129 | 自主研究系统精选清单。 |
 
 ---
 
