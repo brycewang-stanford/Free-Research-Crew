@@ -5,7 +5,7 @@
 <h1 align="center">Free-Research-Crew (免费助研团)</h1>
 
 <p align="center">
-  <b>Your free research crew.</b> A team of AI research assistants that takes a question to a finished<br>
+  <b>Your free research crew.</b> A team of AI research assistants that works under you to take a question to a<br>
   <b>computer-science</b> or <b>social-science</b> paper — real experiments, real data — while you stay the PI.
 </p>
 
@@ -562,7 +562,7 @@ Free-Research-Crew is built and maintained by the same team (**Stanford REAP**) 
 | Layer | Anchor | What it brings |
 |---|---|---|
 | 🏛️ **Academic lineage** | **[Stanford REAP / SCCEI](https://sccei.fsi.stanford.edu/reap)** — Stanford Center on China's Economy and Institutions | A research center with a sustained publication record in empirical-economics methodology and a deep tradition in applied causal inference. |
-| 🔧 **Engineering delivery** | **[CoPaper.AI](https://copaper.ai)** — empirical-research AI assistant | Twenty built-in econometric-methodology skills (DID / IV / RDD / PSM / DML, …) behind a Supervisor + 4-sub-agent architecture, one-sentence triggers, publication-ready output. |
+| 🔧 **Engineering delivery** | **[CoPaper.AI](https://copaper.ai)** — empirical-research AI assistant | Twenty built-in econometric-methodology skills (DID / IV / RDD / PSM / DML, …) behind a Supervisor + 4-sub-agent architecture, analyses started from a plain-language request, results reviewed by the researcher. |
 | ⚙️ **Open-source engine** | **[StatsPAI](https://github.com/brycewang-stanford/StatsPAI)** — the causal-inference engine | 900+ functions behind one `import statspai as sp`, MIT licensed. The crew's Econometrician uses it by default for estimation and robustness on the social-science track. |
 
 ## Contributing

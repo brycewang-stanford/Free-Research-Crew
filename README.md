@@ -5,7 +5,7 @@
 <h1 align="center">Free-Research-Crew (免费助研团)</h1>
 
 <p align="center">
-  <b>你的免费助研团。</b>一支 AI 助研（RA）团队，把一个研究问题做成一篇完整的<br>
+  <b>你的免费助研团。</b>一支 AI 助研（RA）团队，在你的指导下把一个研究问题推进成一篇<br>
   <b>计算机科学</b>或<b>社会科学</b>论文 —— 真实验、真数据，而你始终是 PI。
 </p>
 
@@ -424,7 +424,7 @@ cd Free-Research-Crew
 | 层级 | 依托 | 带来什么 |
 |---|---|---|
 | 🏛️ **学术渊源** | **[Stanford REAP / SCCEI](https://sccei.fsi.stanford.edu/reap)** —— 斯坦福中国经济与制度研究中心 | 在实证经济学方法论上有长期发表积累，深耕应用因果推断。 |
-| 🔧 **工程交付** | **[CoPaper.AI](https://copaper.ai)** —— 实证研究 AI 助手 | 内置 20 个计量方法论技能（DID / IV / RDD / PSM / DML 等），Supervisor + 4 个子智能体架构，一句话触发，自动产出可发表的结果。 |
+| 🔧 **工程交付** | **[CoPaper.AI](https://copaper.ai)** —— 实证研究 AI 助手 | 内置 20 个计量方法论技能（DID / IV / RDD / PSM / DML 等），Supervisor + 4 个子智能体架构，用自然语言发起分析，结果由研究者审阅。 |
 | ⚙️ **开源引擎** | **[StatsPAI](https://github.com/brycewang-stanford/StatsPAI)** —— 因果推断引擎 | 900+ 函数，一个 `import statspai as sp` 搞定，MIT 开源。社科赛道的 Econometrician 默认用它做估计与稳健性检验。 |
 
 ## 🤝 贡献
