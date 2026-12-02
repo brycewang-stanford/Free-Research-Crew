@@ -60,7 +60,7 @@
   <a href="https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills"><img src="https://raw.githubusercontent.com/brycewang-stanford/Auto-Empirical-Research-Skills/main/images/aers-readme-cover-cn.png" alt="AERS 实证研究智能体技能大全：从数据清洗到顶刊投稿" width="100%"></a>
 </p>
 
-> 🏆 **社会科学第一** &nbsp;·&nbsp; **[Auto-Empirical-Research-Skills (AERS)](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)** 是我们的旗舰仓库 &nbsp;·&nbsp; ~5.3k ⭐
+> 🏆 **社会科学方向** &nbsp;·&nbsp; **[Auto-Empirical-Research-Skills (AERS)](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)** 是我们的旗舰仓库 &nbsp;·&nbsp; ~5.3k ⭐
 
 做**社会科学实证研究**，从这里开始：
 
@@ -145,7 +145,7 @@ claude plugin install crew@free-research-crew
 
 ### ⭐ 重点技能
 
-> 🏆 **社会科学第一** &nbsp;·&nbsp; **[brycewang-stanford/Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)** &nbsp;·&nbsp; ~5.3k ⭐ &nbsp;·&nbsp; 🧩 已收录
+> 🏆 **社会科学方向** &nbsp;·&nbsp; **[brycewang-stanford/Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)** &nbsp;·&nbsp; ~5.3k ⭐ &nbsp;·&nbsp; 🧩 已收录
 > **社科实证研究**首选技能库：覆盖 **8 大社会科学学科**，自带 1,100+ 个经过基准测试与安全审计的实证研究技能，外加一张涵盖 119 个仓库、23,000+ 个技能的精选地图；从识别策略、数据清洗到回归表格与可复现论文全流程。搭配 [`skills/stata-code`](skills/stata-code)，可直接让智能体在 Stata 中跑 DiD / IV / RDD。收录于 [`skills/empirical-research-skills`](skills/empirical-research-skills)。
 
 > **[Imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills)** &nbsp;·&nbsp; ~59.1k ⭐ &nbsp;·&nbsp; 🧩 已收录
@@ -321,7 +321,7 @@ cd Free-Research-Crew
 | [uditgoenka/autoresearch](https://github.com/uditgoenka/autoresearch) 🧩 | ~6.9k | Claude Code · Shell | Claude 自主研究 skill：受 Karpathy autoresearch 启发的自主目标迭代，内置命令安全护栏（拒绝 mkfs/dd/nc 等危险命令）。 |
 | [Galaxy-Dawn/claude-scholar](https://github.com/Galaxy-Dawn/claude-scholar) 🧩 | ~6.1k | Claude Code · MCP | 半自动科研助手；集成 Zotero + Obsidian + MCP。 |
 | [54yyyu/zotero-mcp](https://github.com/54yyyu/zotero-mcp) 🧩 | ~6.1k | MCP · Python | 把 Zotero 文献库接入任意 MCP 智能体：讨论论文、生成摘要、分析引用。 |
-| [brycewang-stanford/Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills) 🧩 | ~5.3k | Claude Code · Codex | **🏆 社会科学第一。** 1,100+ 个实证研究技能，外加 23,000+ 个技能的生态地图，覆盖 8 大社科学科。 |
+| [brycewang-stanford/Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills) 🧩 | ~5.3k | Claude Code · Codex | **🏆 社会科学方向。** 1,100+ 个实证研究技能，外加 23,000+ 个技能的生态地图，覆盖 8 大社科学科。 |
 | [Norman-bury/research-writing-skill](https://github.com/Norman-bury/research-writing-skill) 🧩 | ~3.7k | Claude Code · Python | 中文社区热门科研写作助手：论文结构、润色、图表文字与投稿准备。 |
 | [Adkid-Zephyr/anti-defensive-writing-Skill](https://github.com/Adkid-Zephyr/anti-defensive-writing-Skill) | ~3.5k | Agent Skills | 极致轻量的“反防御性写作”学术写作原则（中英）。偏提示词形态，仅列出。 |
 | [google-deepmind/science-skills](https://github.com/google-deepmind/science-skills) 🧩 | ~3.6k | Agent Skills · Python | Google DeepMind 官方科学技能包——40 个接地气、省 token 的技能，接入 AlphaGenome、AFDB、UniProt 等 30+ 数据库与工具。 |

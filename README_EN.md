@@ -60,7 +60,7 @@
   <a href="https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills"><img src="https://raw.githubusercontent.com/brycewang-stanford/Auto-Empirical-Research-Skills/main/images/aers-readme-cover-en.png" alt="AERS: end-to-end agent workflows for empirical research" width="100%"></a>
 </p>
 
-> 🏆 **#1 for social science** &nbsp;·&nbsp; **[Auto-Empirical-Research-Skills (AERS)](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)** is our star repo &nbsp;·&nbsp; ~5.3k stars
+> 🏆 **Social science** &nbsp;·&nbsp; **[Auto-Empirical-Research-Skills (AERS)](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)** is our star repo &nbsp;·&nbsp; ~5.3k stars
 
 Doing **empirical social science**? Start here:
 
@@ -145,7 +145,7 @@ Every crew member is only as good as its tools. The rest of this page is the ski
 
 ### Featured Skills
 
-> 🏆 **#1 for social science** &nbsp;·&nbsp; **[brycewang-stanford/Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)** &nbsp;·&nbsp; ~5.3k stars &nbsp;·&nbsp; 🧩 bundled
+> 🏆 **Social science** &nbsp;·&nbsp; **[brycewang-stanford/Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills)** &nbsp;·&nbsp; ~5.3k stars &nbsp;·&nbsp; 🧩 bundled
 > The go-to skill library for **empirical social science**, covering **8 social-science disciplines**: 1,100+ benchmarked, security-audited skills of its own plus a curated map of 23,000+ skills across 119 repos, from identification strategy and data cleaning to regression tables and a reproducible paper. Pair it with [`skills/stata-code`](skills/stata-code) to run DiD / IV / RDD in Stata straight from your agent. Vendored here at [`skills/empirical-research-skills`](skills/empirical-research-skills).
 
 > **[Imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills)** &nbsp;·&nbsp; ~59.1k stars &nbsp;·&nbsp; 🧩 bundled
@@ -318,7 +318,7 @@ python3 tools/build_starter_kits.py --install literature --dest ~/.claude/skills
 | [uditgoenka/autoresearch](https://github.com/uditgoenka/autoresearch) 🧩 | ~6.9k | Claude Code · Shell | Autonomous research skill for Claude, inspired by Karpathy's autoresearch: goal-driven iteration with built-in command guardrails (refuses mkfs/dd/nc and similar). |
 | [Galaxy-Dawn/claude-scholar](https://github.com/Galaxy-Dawn/claude-scholar) 🧩 | ~6.1k | Claude Code · MCP | Semi-automated research assistant; Zotero + Obsidian + MCP integration. |
 | [54yyyu/zotero-mcp](https://github.com/54yyyu/zotero-mcp) 🧩 | ~6.1k | MCP · Python | Connect your Zotero library to any MCP agent — discuss papers, summarize, analyze citations. |
-| [brycewang-stanford/Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills) 🧩 | ~5.3k | Claude Code · Codex | **🏆 #1 for social science.** 1,100+ empirical-research skills of its own plus a map of 23,000+ across the ecosystem, spanning 8 social-science disciplines. |
+| [brycewang-stanford/Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills) 🧩 | ~5.3k | Claude Code · Codex | **🏆 Social science.** 1,100+ empirical-research skills of its own plus a map of 23,000+ across the ecosystem, spanning 8 social-science disciplines. |
 | [Norman-bury/research-writing-skill](https://github.com/Norman-bury/research-writing-skill) 🧩 | ~3.7k | Claude Code · Python | Popular Chinese-community research-writing assistant (科研写作助手): structure, polishing, figure/table text, submission prep. |
 | [Adkid-Zephyr/anti-defensive-writing-Skill](https://github.com/Adkid-Zephyr/anti-defensive-writing-Skill) | ~3.5k | Agent Skills | Lightweight anti-defensive / anti-hedging academic-writing principles (CN/EN). Prompt-style; list-only. |
 | [google-deepmind/science-skills](https://github.com/google-deepmind/science-skills) 🧩 | ~3.6k | Agent Skills · Python | Google DeepMind's science skill pack — 40 grounded, token-efficient skills over AlphaGenome, AFDB, UniProt and 30+ databases/tools. |
@@ -435,7 +435,7 @@ python3 tools/build_starter_kits.py --install literature --dest ~/.claude/skills
 | `skills/claude-scholar` | [Galaxy-Dawn/claude-scholar](https://github.com/Galaxy-Dawn/claude-scholar) | ~6.1k | Semi-automated research assistant; Zotero + Obsidian + MCP. |
 | `skills/zotero-mcp` | [54yyyu/zotero-mcp](https://github.com/54yyyu/zotero-mcp) | ~6.1k | MCP server connecting your Zotero library to any agent — discuss papers, summarize, analyze citations. |
 | `skills/codex-academic-skills` | [zLanqing/codex-claude-academic-skills](https://github.com/zLanqing/codex-claude-academic-skills) | ~6.4k | Three academic skills: reading, writing, scientific computing. |
-| `skills/empirical-research-skills` | [brycewang-stanford/Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills) | ~5.3k | **🏆 #1 for social science.** 1,100+ empirical-research skills plus a 23k+ ecosystem map, across 8 social-science disciplines. |
+| `skills/empirical-research-skills` | [brycewang-stanford/Auto-Empirical-Research-Skills](https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills) | ~5.3k | **🏆 Social science.** 1,100+ empirical-research skills plus a 23k+ ecosystem map, across 8 social-science disciplines. |
 | `skills/research-writing-skill` | [Norman-bury/research-writing-skill](https://github.com/Norman-bury/research-writing-skill) | ~3.7k | Popular Chinese-community research-writing assistant (科研写作助手): structure, polishing, figure/table text, submission prep. |
 | `skills/deepmind-science-skills` | [google-deepmind/science-skills](https://github.com/google-deepmind/science-skills) | ~3.6k | Google DeepMind's science skill pack — 40 grounded, token-efficient skills over AlphaGenome, AFDB, UniProt and 30+ databases/tools. |
 | `skills/arxiv-mcp-server` | [blazickjp/arxiv-mcp-server](https://github.com/blazickjp/arxiv-mcp-server) | ~3.3k | MCP server to search & fetch arXiv papers from any agent. |
