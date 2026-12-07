@@ -10,12 +10,20 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-total=$(find skills -iname 'SKILL.md' | wc -l | tr -d ' ')
+# One walk of the tree, grouped by collection (a second walk per collection
+# used to double the run time). Collections are submodule directories, not
+# symlinks, so this sees the same files the per-directory walk did.
+list=$(find skills -iname 'SKILL.md')
+total=$(printf '%s\n' "$list" | awk 'NF { n++ } END { print n + 0 }')
 echo "skills (SKILL.md under skills/): ${total}"
 
 echo
 echo "per-collection breakdown:"
-for d in skills/*/; do
-  n=$(find "$d" -iname 'SKILL.md' 2>/dev/null | wc -l | tr -d ' ')
-  printf '  %5s  %s\n' "$n" "$(basename "$d")"
-done | sort -rn
+{
+  for d in skills/*/; do printf 'DIR/%s\n' "$(basename "$d")"; done
+  printf '%s\n' "$list"
+} | awk -F/ '
+  $1 == "DIR" { order[++n] = $2; next }
+  NF > 2 { count[$2]++ }
+  END { for (i = 1; i <= n; i++) printf "  %5s  %s\n", count[order[i]] + 0, order[i] }
+' | sort -rn
