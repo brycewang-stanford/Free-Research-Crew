@@ -221,6 +221,7 @@ python3 crew.py brief <ws> <role> [--file brief.md] [--note "…"]   # archive a
 python3 crew.py rerun <ws> [--rtol 1e-6] [--atol 1e-9] [--reuse-data] [--setup "<shell command>"]
 python3 crew.py changes <ws> <target> [--round N] [--limit 40] [--json]   # what changed since the last recorded review round (read-only)
 python3 crew.py next <ws> [--json]               # the PI's next steps; `parallel:` lines can run together (read-only)
+python3 crew.py doctor [<ws>] [--json]           # Python, LaTeX, a cross-family reviewer; with <ws>: validate, rerunnable commands, Python drift (read-only)
 python3 cross_review.py <ws> <target> [<round>] [--via codex|claude] [--model …] [--effort …]   # Reviewer on another provider's model
 ```
 

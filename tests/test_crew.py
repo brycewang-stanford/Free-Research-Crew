@@ -9,6 +9,7 @@ import json
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1067,6 +1068,57 @@ class ToolUpgradeTest(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(len(calls), 2 * first)  # the memo lives for one validate only
         self.assertIsNone(crew._HASH_MEMO)
+
+
+class DoctorTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.ws = Path(self.tmp.name) / "ws"
+        self.assertEqual(call("init", str(self.ws), "--track", "cs", "--title", "T")[0], 0)
+
+    def add_run(self, run_id: str, command: list[str], python: str | None = None) -> None:
+        run_dir = self.ws / "runs" / run_id
+        run_dir.mkdir(parents=True)
+        env = {"python": python} if python else {}
+        (run_dir / "run.json").write_text(json.dumps({"id": run_id, "command": command, "env": env}))
+
+    def doctor(self, *extra: str) -> tuple[int, dict]:
+        code, out = call("doctor", *extra, "--json")
+        return code, json.loads(out)
+
+    def test_machine_without_latex_fails_and_without_reviewers_warns(self) -> None:
+        with unittest.mock.patch.object(crew.shutil, "which", return_value=None):
+            code, report = self.doctor()
+        status = {c["check"]: c["status"] for c in report["machine"]}
+        self.assertEqual(code, 1)
+        self.assertEqual(status, {"python": "ok", "latex": "missing", "cross-family review": "warn"})
+        with unittest.mock.patch.object(crew.shutil, "which", side_effect=lambda name, **_: f"/bin/{name}"):
+            code, report = self.doctor()
+        self.assertEqual(code, 0)
+        self.assertTrue(all(c["status"] == "ok" for c in report["machine"]))
+
+    def test_workspace_flags_missing_executables_and_python_drift(self) -> None:
+        code, report = self.doctor(str(self.ws))
+        checks = {c["check"]: c for c in report[f"workspace {self.ws}"]}
+        self.assertEqual(checks["runs"]["detail"], "no runs recorded yet")
+        self.add_run("a", [".venv/bin/python", "a.py"])
+        self.add_run("b", ["no-such-tool-xyz", "--go"])
+        self.add_run("c", [sys.executable, "c.py"], python="3.8.1")
+        self.add_run("d", [sys.executable, "d.py"], python=f"{sys.version_info[0]}.{sys.version_info[1]}.0")
+        report = self.doctor(str(self.ws))[1][f"workspace {self.ws}"]
+        details = " | ".join(c["detail"] for c in report)
+        self.assertIn("'.venv/bin/python' not found (`rerun --setup` can create it)", details)
+        self.assertIn("'no-such-tool-xyz' not found; `rerun` would fail on 1 run(s): b", details)
+        drift = [c for c in report if c["check"] == "python drift"]
+        self.assertEqual(len(drift), 1)
+        self.assertIn(f"recorded Python 3.8 and {sys.version_info[0]}.{sys.version_info[1]}", drift[0]["detail"])
+
+    def test_text_output_lists_sections(self) -> None:
+        code, out = call("doctor", str(self.ws))
+        self.assertIn("machine\n", out)
+        self.assertIn(f"workspace {self.ws}\n", out)
+        self.assertRegex(out, r"\n  ok +validate: no errors")
 
 
 class UsageAttributionTest(unittest.TestCase):

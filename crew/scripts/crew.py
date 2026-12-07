@@ -1932,6 +1932,117 @@ def cmd_next(args: argparse.Namespace) -> int:
     return 0
 
 
+def _major_minor(version: object) -> str:
+    return ".".join(str(version or "").split(".")[:2])
+
+
+def _interpreter_version(path: str) -> str | None:
+    try:
+        out = subprocess.run([path, "-c", "import platform;print(platform.python_version())"],
+                             capture_output=True, text=True, timeout=30, check=False)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return out.stdout.strip() if out.returncode == 0 else None
+
+
+def doctor_machine() -> list[dict]:
+    """What a crew run needs from this machine, before any workspace exists."""
+    checks = []
+    version = platform.python_version()
+    checks.append({"check": "python", "status": "ok" if sys.version_info >= (3, 9) else "missing",
+                   "detail": f"{version} (crew.py needs 3.9+)"})
+    if shutil.which("latexmk"):
+        latex = ("ok", "latexmk")
+    elif shutil.which("pdflatex") and shutil.which("bibtex"):
+        latex = ("ok", "pdflatex + bibtex")
+    else:
+        latex = ("missing", "no latexmk, or pdflatex with bibtex; the Writer cannot compile paper/main.pdf, "
+                            "which the submission gate needs (install TeX Live, MacTeX or TinyTeX)")
+    checks.append({"check": "latex", "status": latex[0], "detail": latex[1]})
+    reviewers = [cli for cli in ("codex", "claude") if shutil.which(cli)]
+    if reviewers:
+        detail = (f"{', '.join(reviewers)} on PATH: cross_review.py --via codex reviews Claude's work on "
+                  "another model family, --via claude reviews Codex's")
+        checks.append({"check": "cross-family review", "status": "ok", "detail": detail})
+    else:
+        checks.append({"check": "cross-family review", "status": "warn",
+                       "detail": "neither codex nor claude is on PATH: reviews stay within one model family "
+                                 "(allowed; `status` and process.tex say so)"})
+    return checks
+
+
+def doctor_workspace(ws: Path) -> list[dict]:
+    """Will this workspace validate, and can `rerun` find what its runs ran?"""
+    checks = []
+    errors, warnings = validate(ws)
+    if errors:
+        checks.append({"check": "validate", "status": "error",
+                       "detail": f"{len(errors)} error(s), {len(warnings)} warning(s); run `crew.py validate`"})
+    else:
+        checks.append({"check": "validate", "status": "warn" if warnings else "ok",
+                       "detail": f"no errors, {len(warnings)} warning(s)"})
+    runs, _ = read_runs(ws)
+    missing: dict[str, list[str]] = {}
+    recorded: dict[str, set[str]] = {}  # executable -> Python versions its runs recorded
+    for run_id, run in sorted(runs.items()):
+        command = run.get("command") or []
+        if not command or not isinstance(command, list):
+            continue
+        exe = str(command[0])
+        if "/" in exe or os.sep in exe:
+            found = (ws / exe).exists() if not Path(exe).is_absolute() else Path(exe).exists()
+        else:
+            found = shutil.which(exe) is not None
+        if not found:
+            missing.setdefault(exe, []).append(run_id)
+            continue
+        python = (run.get("env") or {}).get("python") if isinstance(run.get("env"), dict) else None
+        if python and Path(exe).name.startswith("python"):
+            recorded.setdefault(exe, set()).add(str(python))
+    if not runs:
+        checks.append({"check": "runs", "status": "ok", "detail": "no runs recorded yet"})
+    elif missing:
+        for exe, ids in sorted(missing.items()):
+            hint = " (`rerun --setup` can create it)" if exe.split("/")[0] in (".venv", "venv") else ""
+            checks.append({"check": "runs", "status": "warn",
+                           "detail": f"{exe!r} not found{hint}; `rerun` would fail on {len(ids)} run(s): "
+                                     f"{', '.join(ids[:5])}{' ...' if len(ids) > 5 else ''}"})
+    else:
+        checks.append({"check": "runs", "status": "ok",
+                       "detail": f"{len(runs)} run(s); every command's executable is found"})
+    for exe, versions in sorted(recorded.items()):
+        target = str(ws / exe) if ("/" in exe and not Path(exe).is_absolute()) else (shutil.which(exe) or exe)
+        current = _interpreter_version(target)
+        series = sorted({_major_minor(v) for v in versions},
+                        key=lambda v: [int(x) if x.isdigit() else 0 for x in v.split(".")])
+        problems = []
+        if len(series) > 1:
+            problems.append(f"its runs recorded Python {' and '.join(series)}")
+        if current and any(_major_minor(current) != s for s in series):
+            problems.append(f"it is now Python {current}")
+        if problems:
+            checks.append({"check": "python drift", "status": "warn",
+                           "detail": f"{exe}: {'; '.join(problems)}. A rerun may not reproduce the numbers; "
+                                     "pin the version, or rerun every run on one interpreter"})
+    return checks
+
+
+def cmd_doctor(args: argparse.Namespace) -> int:
+    """Check this machine (and a workspace, if given) for what a crew run needs (read-only)."""
+    sections = [("machine", doctor_machine())]
+    if args.workspace:
+        sections.append((f"workspace {args.workspace}", doctor_workspace(require_workspace(args.workspace))))
+    failed = any(c["status"] in ("missing", "error") for _, checks in sections for c in checks)
+    if args.json:
+        print(json.dumps({name: checks for name, checks in sections}, indent=2))
+    else:
+        for name, checks in sections:
+            print(name)
+            for c in checks:
+                print(f"  {c['status']:<8} {c['check']}: {c['detail']}")
+    return 1 if failed else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command_name", required=True)
@@ -2034,6 +2145,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("workspace")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_next)
+
+    p = sub.add_parser("doctor", help="check this machine (and a workspace, if given) for what a crew run "
+                       "needs: Python, LaTeX, a cross-family reviewer, rerunnable commands (read-only)")
+    p.add_argument("workspace", nargs="?")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_doctor)
     return parser
 
 

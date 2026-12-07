@@ -82,7 +82,9 @@ in parallel, and the Reviewer starts round 2 and later from
 Before you decide a gate, `crew.py gate <ws> <gate> check` prints what you are asked to
 approve (verdict, kill argument, every open finding) and whether the approval would go
 through; it changes nothing. `crew.py task` keeps the task board in `plan.json` and logs
-each move.
+each move. `crew.py doctor [<ws>]` checks, before you start, that this machine has LaTeX
+and a second model family's CLI for cross-family review, and, for a workspace, that every
+recorded run can be rerun on the same Python version.
 
 The crew stops at each gate — question, design, results, submission — and shows you the
 Reviewer's verdict and open objections. Nothing proceeds until you approve.

@@ -31,6 +31,10 @@ The human is the author of the paper. You work for them.
 
 `CREW` below means `python3 <plugin root>/scripts/crew.py`. Read
 `<plugin root>/PROTOCOL.md` once before you start; it defines every file.
+Before a new project, run `CREW doctor`: it says whether this machine can compile the
+paper and run a cross-family review, so a missing LaTeX shows up now and not at the
+submission gate. Before `rerun`, `CREW doctor <ws>` lists commands that can no longer be
+found and runs recorded on different Python versions.
 Run `CREW status <ws>` whenever you resume, and `CREW validate <ws>` after every handoff.
 Then run `CREW next <ws>`: it reads the workspace and prints the next steps, with the ones
 that can go at the same time on a `parallel:` line. Follow it unless you have a reason you
