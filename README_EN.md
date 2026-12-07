@@ -85,18 +85,18 @@ claude plugin install empirical-analysis-python@auto-empirical-research-skills  
 
 A good research assistant is expensive and hard to find. **Free-Research-Crew** gives you a whole team of them, for free: AI research assistants (RAs) that split up the work of a paper the way a real lab does — and hand every key decision back to you, the PI.
 
-| Crew member | What they do for you |
-|---|---|
-| **PI** (you + the main session) | Sets the question, plans the work, approves each gate |
-| **Scout** | Finds prior work and verifies every reference against its source |
-| **Designer** | Locks the study design before any outcome is seen |
-| **Econometrician** | Social-science track: data, estimation, robustness |
-| **Experimenter** | CS track: experiments with seeds and fair baselines |
-| **Data RA** | Fetches and documents the data, with provenance and a codebook |
-| **Figures RA** | Builds every figure and table by script from logged runs |
-| **Writer** | Drafts the LaTeX paper from recorded claims only |
-| **Replicator** | Rebuilds the environment and reruns everything from scratch |
-| **Reviewer** | Attacks everyone else's work; no gate passes while it has an open critical objection |
+| | Crew member | When | What they do for you |
+|:---:|---|---|---|
+| <img src="assets/poster/avatars/pi.png" alt="PI" width="84"> | **PI** (you + the main session) | Throughout | Sets the question, plans the work and signs off the four gates (question → design → results → submission). Agents can request a gate; only you can pass it. |
+| <img src="assets/poster/avatars/scout.png" alt="Scout" width="84"> | **Scout** | After the question gate | Searches prior work, checks whether your question is already answered, and verifies every reference against its source to build a checkable `refs.bib`. |
+| <img src="assets/poster/avatars/designer.png" alt="Designer" width="84"> | **Designer** | Before the design gate | Fixes the study design before any outcome is seen: the identification strategy for social science, or datasets, baselines, metrics and seeds for CS. It becomes binding once you sign off. |
+| <img src="assets/poster/avatars/data.png" alt="Data RA" width="84"> | **Data RA** | After the design gate | Fetches the datasets the design names, records where they came from, writes the codebook and prepares them for analysis. It never estimates anything. |
+| <img src="assets/poster/avatars/econ.png" alt="Econometrician" width="84"> | **Econometrician** | After the design gate (social-science track) | Estimates the planned specifications on real data, runs the planned robustness checks, and reports what the data say whether or not the crew hoped for it. |
+| <img src="assets/poster/avatars/exp.png" alt="Experimenter" width="84"> | **Experimenter** | After the design gate (CS track) | Implements the planned experiments, runs them with multiple seeds and fair baselines, and records each claim with its uncertainty. |
+| <img src="assets/poster/avatars/figures.png" alt="Figures RA" width="84"> | **Figures RA** | After the results gate | Builds every figure and table by script from logged runs, so each number matches the recorded claims. It adds no result. |
+| <img src="assets/poster/avatars/writer.png" alt="Writer" width="84"> | **Writer** | After the results gate | Drafts the LaTeX paper from recorded claims and verified references only; every number comes from a generated macro, none is typed by hand. |
+| <img src="assets/poster/avatars/replicator.png" alt="Replicator" width="84"> | **Replicator** | Before the submission gate | Rebuilds the environment from the workspace's own files, reruns every logged run from scratch, and reports whether each metric reproduces. |
+| <img src="assets/poster/avatars/reviewer.png" alt="Reviewer" width="84"> | **Reviewer** | Before every gate | Attacks everyone else's work: question, literature, design, code, results, paper. No gate passes while it has an open critical objection. |
 
 ### Why "free"?
 

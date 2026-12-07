@@ -15,6 +15,9 @@ edit them here after a gallery or version change.
     python3 assets/poster/build_poster.py             # SVG + PNG, and install the covers
     python3 assets/poster/build_poster.py --svg-only
     python3 assets/poster/build_poster.py --no-install
+
+It also writes one avatar per crew member (the same robots, 640x640 PNG with rounded
+corners) to assets/poster/avatars/, which the READMEs show next to each role.
 """
 from __future__ import annotations
 
@@ -137,7 +140,7 @@ TEXT = {
 S = f'stroke="{INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'
 
 # The crew in working order; a number is a gate (index into TEXT[...]["gates"]).
-LINE = [0, "scout", "designer", 1, "data", "econ", "exp", "figures", 2, "writer", "replicator", "reviewer", 3]
+LINE = [0, "scout", "designer", 1, "data", "econ", "exp", 2, "figures", "writer", "replicator", "reviewer", 3]
 ROBOT_W, GATE_W, MARGIN = 146, 95, 40
 
 # role -> accent, face, prop, prop side (-1 left, 1 right), head, antenna, scale, head tilt
@@ -471,9 +474,10 @@ def antenna(kind: str, accent: str) -> str:
     raise KeyError(kind)
 
 
-def robot(x: float, role: str) -> str:
-    """A crew robot standing on the stage at x."""
+def robot(x: float, role: str, y: float = FEET, scale: float | None = None) -> str:
+    """A crew robot with its feet at (x, y); on the stage by default."""
     accent, expr, held, side, head, ant, s, tilt = CREW[role]
+    s = scale or s
     hw, hh, hr = {"round": (116, 96, 40), "square": (112, 94, 24), "wide": (128, 90, 44)}[head]
     glow = "#ffc28a" if role == "reviewer" else MINT
     sx = side * 47
@@ -482,7 +486,7 @@ def robot(x: float, role: str) -> str:
         f'transform="rotate({rot} {sg * 55} -100)"/>'
     )
     return (
-        f'<g transform="translate({x:.1f} {FEET}) scale({s})">'
+        f'<g transform="translate({x:.1f} {y}) scale({s})">'
         f'<ellipse cx="0" cy="2" rx="64" ry="9" fill="#1a0e06" opacity=".5"/>'
         # feet, body, chest light
         f'<rect x="-34" y="-20" width="26" height="20" rx="9" fill="#cfc4a6" {S}/>'
@@ -538,8 +542,11 @@ def artifact(i: int, t: dict) -> str:
     )
 
 
-def seal() -> str:
-    """The PI's wax seal over each doorway."""
+def seal(mark: str | None = None) -> str:
+    """The PI's wax seal over each doorway; `mark` replaces the tick (used by the PI avatar)."""
+    mark = mark or (
+        '<path d="M-8 0 l6 7 l11 -13" fill="none" stroke="#fff6ea" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+    )
     pts = []
     for k in range(24):
         r = 21 if k % 2 == 0 else 17.5
@@ -548,7 +555,7 @@ def seal() -> str:
     return (
         f'<g filter="url(#lift)"><path d="M{" L".join(pts)} Z" fill="{RED}" stroke="#5e1f18" stroke-width="2.5" stroke-linejoin="round"/>'
         '<circle r="13" fill="none" stroke="#ffd9c9" stroke-width="1.5" opacity=".7"/>'
-        '<path d="M-8 0 l6 7 l11 -13" fill="none" stroke="#fff6ea" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>'
+        + mark + "</g>"
     )
 
 
@@ -650,6 +657,46 @@ def build_svg(lang: str) -> str:
     return "\n".join(parts)
 
 
+AVATAR = 320  # avatars are drawn at 320 and rendered at 2x
+
+
+def avatar_svg(role: str) -> str:
+    """One crew member on a rounded golden-hour tile; `pi` is the human's seal in a doorway."""
+    a = AVATAR
+    if role == "pi":
+        hw, top = 74, -150
+        arch = f"M{-hw} 0 V{top} A{hw} {hw} 0 0 1 {hw} {top} V0"
+        mark = (
+            f'<text x="0" y="5.5" text-anchor="middle" font-family="{SERIF_EN}" font-weight="700" '
+            'font-size="16" fill="#fff6ea">PI</text>'
+        )
+        body = (
+            f'<g transform="translate({a / 2} {a - 14})">'
+            f'<path d="{arch} Z" fill="#fff0b8" opacity=".6" filter="url(#soft)"/><path d="{arch} Z" fill="url(#door)"/>'
+            f'<path d="{arch}" fill="none" stroke="#3a2313" stroke-width="15" stroke-linejoin="round"/>'
+            f'<path d="{arch}" fill="none" stroke="#b9803f" stroke-width="8" stroke-linejoin="round"/>'
+            f'<g transform="translate(0 -128) scale(3.4)">{seal(mark)}</g></g>'
+        )
+    else:
+        body = robot(a / 2, role, a - 22, 1.02)
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{a}" height="{a}" viewBox="0 0 {a} {a}">'
+        + defs()
+        + f'<defs><clipPath id="tile"><rect width="{a}" height="{a}" rx="72"/></clipPath>'
+        f'<radialGradient id="tilesky" gradientUnits="userSpaceOnUse" cx="{a / 2}" cy="{a - 30}" r="{a * 1.05}">'
+        '<stop offset="0" stop-color="#fff6cf"/><stop offset=".22" stop-color="#fbd98a"/>'
+        '<stop offset=".45" stop-color="#e9a556"/><stop offset=".68" stop-color="#2f6660"/>'
+        f'<stop offset="1" stop-color="{NIGHT}"/></radialGradient></defs>'
+        f'<g clip-path="url(#tile)"><rect width="{a}" height="{a}" fill="url(#tilesky)"/>'
+        f'<rect y="{a - 34}" width="{a}" height="34" fill="url(#plank)"/>'
+        f'<rect y="{a - 34}" width="{a}" height="3" fill="#ffe2a0" opacity=".85"/>'
+        + body
+        + "</g>"
+        f'<rect x="3" y="3" width="{a - 6}" height="{a - 6}" rx="69" fill="none" stroke="{GOLD}" stroke-width="3" opacity=".6"/>'
+        "</svg>"
+    )
+
+
 def find_chrome() -> str | None:
     for c in (
         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -662,17 +709,18 @@ def find_chrome() -> str | None:
     return None
 
 
-def render_png(svg: Path, png: Path, chrome: str) -> None:
+def render_png(svg: Path, png: Path, chrome: str, w: int = W, h: int = H, scale: int = 1, bg: str = NIGHT) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         html = Path(tmp) / "poster.html"
         html.write_text(
-            f'<!doctype html><meta charset="utf-8"><style>html,body{{margin:0;background:{NIGHT}}}</style>'
+            f'<!doctype html><meta charset="utf-8"><style>html,body{{margin:0;background:{bg}}}svg{{display:block}}</style>'
             f'{svg.read_text(encoding="utf-8")}',
             encoding="utf-8",
         )
         subprocess.run(
             [chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars",
-             "--force-device-scale-factor=1", f"--window-size={W},{H}",
+             f"--force-device-scale-factor={scale}", f"--window-size={w},{h}",
+             "--default-background-color=00000000",
              f"--user-data-dir={tmp}/profile", f"--screenshot={png}", html.as_uri()],
             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
@@ -701,6 +749,15 @@ def main() -> int:
                 dest = ROOT / COVERS[lang]
                 shutil.copyfile(png, dest)
                 print(f"wrote {dest.relative_to(ROOT)}")
+    out = HERE / "avatars"
+    out.mkdir(exist_ok=True)
+    for role in ["pi", *CREW]:
+        if chrome:
+            with tempfile.TemporaryDirectory() as tmp:
+                svg = Path(tmp) / f"{role}.svg"
+                svg.write_text(avatar_svg(role), encoding="utf-8")
+                render_png(svg, out / f"{role}.png", chrome, AVATAR, AVATAR, 2, "transparent")
+            print(f"wrote {(out / f'{role}.png').relative_to(ROOT)}")
     return 0
 
 

@@ -85,18 +85,18 @@ claude plugin install empirical-analysis-python@auto-empirical-research-skills  
 
 好的助研又贵又难找。**免费助研团（Free-Research-Crew）** 免费给你一整支团队：多个 AI 助研像真实课题组一样分工完成一篇论文 —— 而每个关键决策都交还给你这位 PI。
 
-| 团队成员 | 为你做什么 |
-|---|---|
-| **PI**（你 + 主会话） | 定问题、做计划、审批每一道关卡 |
-| **Scout（文献）** | 查找已有研究，逐条核验每一条参考文献 |
-| **Designer（设计）** | 在看到任何结果之前锁定研究设计 |
-| **Econometrician（计量）** | 社科赛道：数据、估计、稳健性 |
-| **Experimenter（实验）** | CS 赛道：带随机种子与公平基线的实验 |
-| **Data RA（数据）** | 获取并记录数据，附来源与变量说明 |
-| **Figures RA（图表）** | 每张图表都由脚本从有记录的运行生成 |
-| **Writer（写作）** | 只依据已记录的结论起草 LaTeX 论文 |
-| **Replicator（复现）** | 重建环境，从零重跑全部结果 |
-| **Reviewer（审稿）** | 专挑其他成员的毛病；只要还有未解决的严重问题，任何关卡都不能通过 |
+| | 团队成员 | 何时上场 | 为你做什么 |
+|:---:|---|---|---|
+| <img src="assets/poster/avatars/pi.png" alt="PI" width="84"> | **PI**（你 + 主会话） | 全程 | 定问题、做计划、审批四道关卡（问题 → 设计 → 结果 → 投稿）。助研只能申请关卡，批准权永远在你手里。 |
+| <img src="assets/poster/avatars/scout.png" alt="Scout" width="84"> | **Scout · 文献侦察** | 问题关之后 | 检索已有研究，确认你的问题是否已被回答；逐条对照原文核验每一条参考文献，产出可核查的 `refs.bib`。 |
+| <img src="assets/poster/avatars/designer.png" alt="Designer" width="84"> | **Designer · 研究设计** | 设计关之前 | 在看到任何结果之前把研究设计写死：社科赛道是识别策略，CS 赛道是数据集、基线、指标和随机种子。你批准后即具约束力。 |
+| <img src="assets/poster/avatars/data.png" alt="Data RA" width="84"> | **Data RA · 数据助研** | 设计关之后 | 获取设计里点名的数据，记录来源和变量说明，完成数据准备。它不做任何估计。 |
+| <img src="assets/poster/avatars/econ.png" alt="Econometrician" width="84"> | **Econometrician · 计量助研** | 设计关之后（社科赛道） | 在真实数据上估计已批准的模型，跑完计划内的稳健性检验，如实报告结果，不管是不是团队想看到的。 |
+| <img src="assets/poster/avatars/exp.png" alt="Experimenter" width="84"> | **Experimenter · 实验助研** | 设计关之后（CS 赛道） | 实现已批准的实验，用多个随机种子和公平基线运行，带不确定性地记录每一条结论。 |
+| <img src="assets/poster/avatars/figures.png" alt="Figures RA" width="84"> | **Figures RA · 图表助研** | 结果关之后 | 每张图、每张表都由脚本从有记录的运行生成，数字与结论记录一一对应。它不新增任何结果。 |
+| <img src="assets/poster/avatars/writer.png" alt="Writer" width="84"> | **Writer · 写作助研** | 结果关之后 | 只依据已记录的结论和已核验的文献起草 LaTeX 论文；每个数字都来自生成的宏，不手敲。 |
+| <img src="assets/poster/avatars/replicator.png" alt="Replicator" width="84"> | **Replicator · 复现助研** | 投稿关之前 | 只用工作区里的文件重建环境，把每一次运行从零重跑一遍，报告每个指标能否复现。 |
+| <img src="assets/poster/avatars/reviewer.png" alt="Reviewer" width="84"> | **Reviewer · 审稿人** | 每道关卡之前 | 专挑其他成员的毛病：问题、文献、设计、代码、结果、论文都审。只要还有未解决的严重问题，任何关卡都不能通过。 |
 
 ### 为什么是「免费」？
 
