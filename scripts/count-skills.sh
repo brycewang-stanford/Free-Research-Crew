@@ -20,7 +20,7 @@ echo "skills (SKILL.md under skills/): ${total}"
 echo
 echo "per-collection breakdown:"
 {
-  for d in skills/*/; do printf 'DIR/%s\n' "$(basename "$d")"; done
+  for d in skills/*/; do [ -d "$d" ] && printf 'DIR/%s\n' "$(basename "$d")"; done
   printf '%s\n' "$list"
 } | awk -F/ '
   $1 == "DIR" { order[++n] = $2; next }

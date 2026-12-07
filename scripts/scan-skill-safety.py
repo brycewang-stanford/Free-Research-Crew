@@ -158,6 +158,11 @@ RULE_KEYWORDS = {
 # engine can jump between candidate positions; the rule's own case-insensitive
 # regex then runs only on files that pass. This cuts the full scan's CPU time by
 # about three quarters. Keep each one implied by its rule when editing either.
+# IGNORECASE also equates three non-ASCII letters with ASCII ones that lower()
+# leaves apart (and U+0130 lower()s to two characters), so the anchors read a copy
+# with those three mapped to their ASCII letters first (U+212A KELVIN SIGN already
+# lower()s to "k"). No other character IGNORECASE equates with an ASCII letter.
+ANCHOR_FOLD = str.maketrans({"\u017f": "s", "\u0131": "i", "\u0130": "i"})
 RULE_ANCHORS = {
     "destructive-root-delete": (re.compile(r"rm\s+-"),),
     "reverse-shell": (re.compile(r"/dev/(?:tcp|udp)/"), re.compile(r"nc(?:at)?\b[^\n]{0,40}\s-e\b")),
@@ -523,12 +528,13 @@ def scan_file(path: Path, min_severity: str) -> list[Finding]:
     findings: list[Finding] = []
     threshold = SEVERITY[min_severity]
     lowered = text.lower()
+    anchor_text = lowered if lowered.isascii() else text.translate(ANCHOR_FOLD).lower()
     for rule in RULES:
         if SEVERITY[rule.severity] < threshold:
             continue
         # the anchors first: where a rule has them they rule out far more files
         anchors = RULE_ANCHORS.get(rule.rule_id)
-        if anchors and not any(anchor.search(lowered) for anchor in anchors):
+        if anchors and not any(anchor.search(anchor_text) for anchor in anchors):
             continue
         keywords = RULE_KEYWORDS.get(rule.rule_id)
         if keywords and not any(

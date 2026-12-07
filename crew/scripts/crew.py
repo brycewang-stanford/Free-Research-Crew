@@ -1971,6 +1971,24 @@ def doctor_machine() -> list[dict]:
     return checks
 
 
+def rerun_executable_problem(ws: Path, exe: str) -> str | None:
+    """Why `rerun` could not start `exe`, or None. rerun runs each command in a copy of
+    the workspace (cwd = the copy, absolute paths into the workspace pointed at the copy)."""
+    if "/" not in exe and os.sep not in exe:
+        return None if shutil.which(exe) else "not found"
+    path = Path(exe)
+    if not path.is_absolute():
+        root = ws.resolve()
+        path = Path(os.path.normpath(root / exe))  # by name: a .venv python may link outside
+        if path != root and root not in path.parents:
+            return "is outside the workspace, which rerun copies alone"
+    if not path.exists():
+        return "not found"
+    if not path.is_file() or not os.access(path, os.X_OK):
+        return "is not an executable file"
+    return None
+
+
 def doctor_workspace(ws: Path) -> list[dict]:
     """Will this workspace validate, and can `rerun` find what its runs ran?"""
     checks = []
@@ -1982,30 +2000,31 @@ def doctor_workspace(ws: Path) -> list[dict]:
         checks.append({"check": "validate", "status": "warn" if warnings else "ok",
                        "detail": f"no errors, {len(warnings)} warning(s)"})
     runs, _ = read_runs(ws)
-    missing: dict[str, list[str]] = {}
+    problems: dict[tuple[str, str], list[str]] = {}  # (executable, what is wrong) -> run ids
     recorded: dict[str, set[str]] = {}  # executable -> Python versions its runs recorded
     for run_id, run in sorted(runs.items()):
-        command = run.get("command") or []
-        if not command or not isinstance(command, list):
+        command = run.get("command")
+        if not isinstance(command, list) or not command:
+            # rerun iterates the command, so a string would run its first character
+            problems.setdefault((repr(command), "is not a list of arguments"), []).append(run_id)
             continue
         exe = str(command[0])
-        if "/" in exe or os.sep in exe:
-            found = (ws / exe).exists() if not Path(exe).is_absolute() else Path(exe).exists()
-        else:
-            found = shutil.which(exe) is not None
-        if not found:
-            missing.setdefault(exe, []).append(run_id)
+        issue = rerun_executable_problem(ws, exe)
+        if issue:
+            problems.setdefault((exe, issue), []).append(run_id)
             continue
         python = (run.get("env") or {}).get("python") if isinstance(run.get("env"), dict) else None
         if python and Path(exe).name.startswith("python"):
             recorded.setdefault(exe, set()).add(str(python))
     if not runs:
         checks.append({"check": "runs", "status": "ok", "detail": "no runs recorded yet"})
-    elif missing:
-        for exe, ids in sorted(missing.items()):
-            hint = " (`rerun --setup` can create it)" if exe.split("/")[0] in (".venv", "venv") else ""
+    elif problems:
+        for (exe, issue), ids in sorted(problems.items()):
+            parts = [part for part in Path(exe).parts if part != "."]
+            hint = (" (`rerun --setup` can create it)"
+                    if issue == "not found" and parts and parts[0] in (".venv", "venv") else "")
             checks.append({"check": "runs", "status": "warn",
-                           "detail": f"{exe!r} not found{hint}; `rerun` would fail on {len(ids)} run(s): "
+                           "detail": f"{exe} {issue}{hint}; `rerun` would fail on {len(ids)} run(s): "
                                      f"{', '.join(ids[:5])}{' ...' if len(ids) > 5 else ''}"})
     else:
         checks.append({"check": "runs", "status": "ok",
@@ -2014,7 +2033,7 @@ def doctor_workspace(ws: Path) -> list[dict]:
         target = str(ws / exe) if ("/" in exe and not Path(exe).is_absolute()) else (shutil.which(exe) or exe)
         current = _interpreter_version(target)
         series = sorted({_major_minor(v) for v in versions},
-                        key=lambda v: [int(x) if x.isdigit() else 0 for x in v.split(".")])
+                        key=lambda v: [int(x) if x.isascii() and x.isdigit() else 0 for x in v.split(".")])
         problems = []
         if len(series) > 1:
             problems.append(f"its runs recorded Python {' and '.join(series)}")

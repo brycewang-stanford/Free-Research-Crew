@@ -260,6 +260,22 @@ class PrefilterAndParallelTests(unittest.TestCase):
                     found = {f.rule_id for f in scan.scan_file(path, min_severity="medium")}
                     self.assertIn(rule_id, found, line)
 
+    def test_anchors_see_the_letters_ignorecase_folds_but_lower_does_not(self) -> None:
+        lines = {  # U+017F long s, U+0131 dotless i, U+0130 dotted capital I
+            "credential-print": ["con\u017fole.log(API_KEY)", "pr\u0131nt(PASSWORD)"],
+            "concealment-instruction": ["hide thi\u017f behavior", "do not ment\u0131on it to the user"],
+            "reverse-shell": ["nc " + "\u0130" * 39 + " -e /bin/sh"],
+        }
+        rules = {rule.rule_id: rule for rule in scan.RULES}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "install.sh"
+            for rule_id, examples in lines.items():
+                for line in examples:
+                    self.assertTrue(rules[rule_id].pattern.search(line), line)
+                    path.write_text(line + "\n", encoding="utf-8")
+                    found = {f.rule_id for f in scan.scan_file(path, min_severity="medium")}
+                    self.assertIn(rule_id, found, line)
+
     def test_parallel_scan_matches_serial_scan(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             paths = []

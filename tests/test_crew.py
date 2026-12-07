@@ -1108,11 +1108,31 @@ class DoctorTest(unittest.TestCase):
         self.add_run("d", [sys.executable, "d.py"], python=f"{sys.version_info[0]}.{sys.version_info[1]}.0")
         report = self.doctor(str(self.ws))[1][f"workspace {self.ws}"]
         details = " | ".join(c["detail"] for c in report)
-        self.assertIn("'.venv/bin/python' not found (`rerun --setup` can create it)", details)
-        self.assertIn("'no-such-tool-xyz' not found; `rerun` would fail on 1 run(s): b", details)
+        self.assertIn(".venv/bin/python not found (`rerun --setup` can create it)", details)
+        self.assertIn("no-such-tool-xyz not found; `rerun` would fail on 1 run(s): b", details)
         drift = [c for c in report if c["check"] == "python drift"]
         self.assertEqual(len(drift), 1)
         self.assertIn(f"recorded Python 3.8 and {sys.version_info[0]}.{sys.version_info[1]}", drift[0]["detail"])
+
+    def test_workspace_judges_commands_as_rerun_runs_them(self) -> None:
+        (self.ws / "tool.sh").write_text("#!/bin/sh\n")  # present, not executable
+        outside = Path(self.tmp.name) / "outside"
+        outside.write_text("#!/bin/sh\n")
+        outside.chmod(0o755)
+        self.add_run("a", ["tool.sh"])
+        self.add_run("a2", ["./tool.sh"])
+        self.add_run("b", ["../outside"])
+        self.add_run("c", "true")  # a string: rerun would run "t"
+        self.add_run("d", ["./.venv/bin/python", "d.py"])
+        self.add_run("e", [sys.executable, "e.py"], python="3.\u00b2")  # odd digits must not crash
+        report = self.doctor(str(self.ws))[1][f"workspace {self.ws}"]
+        details = " | ".join(c["detail"] for c in report)
+        self.assertIn("./tool.sh is not an executable file", details)
+        self.assertIn("tool.sh not found; `rerun` would fail on 1 run(s): a |", details)  # a bare name is looked up on PATH
+        self.assertIn("../outside is outside the workspace", details)
+        self.assertIn("'true' is not a list of arguments", details)
+        self.assertIn("./.venv/bin/python not found (`rerun --setup` can create it)", details)
+        self.assertNotIn("every command's executable is found", details)
 
     def test_text_output_lists_sections(self) -> None:
         code, out = call("doctor", str(self.ws))
