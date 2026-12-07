@@ -187,7 +187,9 @@ def keyword_hits(text: str, keywords: tuple[str, ...]) -> int:
         pattern = _PHRASES.get(kw)
         if pattern is None:
             pattern = _PHRASES[kw] = _phrase_re(kw)
-        if pattern.search(text):
+        # the substring test is a cheap, exact prefilter: the pattern can only
+        # match where the phrase occurs
+        if kw in text and pattern.search(text):
             hits += 1
     return hits
 

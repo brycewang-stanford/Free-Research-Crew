@@ -91,7 +91,12 @@ Then update the README headline counts if `scripts/check-repo.py` asks, and run
 
 ## The check matrix
 
-`make check` runs every target below. CI splits them across two jobs in
+`make check` runs every target below, in parallel (`JOBS` defaults to the
+CPU count; every check only reads the tree). That takes about 10 s instead of
+about 30 s. Output from parallel checks can interleave: when one fails, rerun
+that target alone, or `make check-serial` for the whole list in order.
+
+CI splits them across two jobs in
 [`../.github/workflows/repo-check.yml`](../.github/workflows/repo-check.yml):
 the **metadata** job runs without submodules, while the **catalog** job
 initialises the top-level submodules first (the only checks that need skill

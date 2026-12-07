@@ -10,10 +10,12 @@ from __future__ import annotations
 import argparse
 import configparser
 import json
+import os
 import re
 import subprocess
 import sys
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlsplit
@@ -217,11 +219,15 @@ def skill_file_paths() -> list[Path]:
     skills_dir = ROOT / "skills"
     if not skills_dir.exists():
         return []
-    return sorted(
-        path
-        for path in skills_dir.rglob("*")
-        if path.is_file() and path.name.lower() == "skill.md"
-    )
+    # os.walk, not rglob: same result (no symlinked-dir recursion), ~3x faster.
+    found: list[Path] = []
+    for dirpath, _dirnames, filenames in os.walk(skills_dir):
+        for filename in filenames:
+            if filename.lower() == "skill.md":
+                path = Path(dirpath, filename)
+                if path.is_file():
+                    found.append(path)
+    return sorted(found)
 
 
 def numbers_from(pattern: str, text: str) -> set[int]:
@@ -654,15 +660,23 @@ def parse_nested_paths(path: Path, reporter: Reporter) -> set[str]:
     return {parser[section].get("path", "").strip() for section in parser.sections()}
 
 
+def submodule_gitlinks(path: Path) -> set[str]:
+    """Gitlinks tracked inside one checked-out submodule (empty if not a work tree)."""
+    if not path.exists():
+        return set()
+    proc = run_git(["rev-parse", "--is-inside-work-tree"], cwd=path)
+    if proc.returncode != 0:
+        return set()
+    return tracked_gitlinks(cwd=path)
+
+
 def check_nested_gitlinks(submodules: list[Submodule], reporter: Reporter, strict: bool) -> None:
-    for module in submodules:
-        path = ROOT / module.path
-        if not path.exists():
-            continue
-        proc = run_git(["rev-parse", "--is-inside-work-tree"], cwd=path)
-        if proc.returncode != 0:
-            continue
-        gitlinks = tracked_gitlinks(cwd=path)
+    # Two git subprocesses per submodule; run them on a thread pool (the work is
+    # in the child processes) and report in .gitmodules order as before.
+    paths = [ROOT / module.path for module in submodules]
+    with ThreadPoolExecutor(max_workers=min(16, (os.cpu_count() or 1) * 2)) as pool:
+        all_gitlinks = list(pool.map(submodule_gitlinks, paths))
+    for module, path, gitlinks in zip(submodules, paths, all_gitlinks):
         if not gitlinks:
             continue
         declared = parse_nested_paths(path, reporter)

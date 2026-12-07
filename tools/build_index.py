@@ -143,8 +143,13 @@ def _needle_re(needle: str) -> re.Pattern[str]:
     return re.compile(r"(?<![a-z0-9])" + re.escape(_normalize(needle)) + r"(?:s|es)?(?![a-z0-9])")
 
 
-_TAG_PATTERNS: dict[str, tuple[re.Pattern[str], ...]] = {
-    tag: tuple(_needle_re(n) for n in needles) for tag, needles in TAG_KEYWORDS.items()
+# Each pattern is paired with its literal text: a plain ``in`` test rules out
+# almost every (skill, needle) pair before the regex runs, which cuts the
+# index build from ~840k regex searches to a few thousand. The regex can only
+# match where the literal occurs, so the result is unchanged.
+_TAG_PATTERNS: dict[str, tuple[tuple[str, re.Pattern[str]], ...]] = {
+    tag: tuple((_normalize(n.rstrip("*")), _needle_re(n)) for n in needles)
+    for tag, needles in TAG_KEYWORDS.items()
 }
 
 
@@ -158,7 +163,7 @@ def tags_for(name: str, description: str) -> list[str]:
     return sorted(
         tag
         for tag, patterns in _TAG_PATTERNS.items()
-        if any(p.search(haystack) for p in patterns)
+        if any(literal in haystack and p.search(haystack) for literal, p in patterns)
     )
 
 

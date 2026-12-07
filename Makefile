@@ -5,9 +5,19 @@ SAFETY_CONTEXT ?=
 SITE_HOST ?= 127.0.0.1
 SITE_PORT ?= 8765
 
-.PHONY: check repo-check docs-check catalog catalog-check index index-check site-check site-js-check serve-site count-skills safety-scan safety-report safety-report-check quality-report quality-report-check frontmatter-report frontmatter-report-check maturity-report maturity-report-check starter-kits starter-kits-check health-report py-compile shell-check test
+.PHONY: check check-serial repo-check docs-check catalog catalog-check index index-check site-check site-js-check serve-site count-skills safety-scan safety-report safety-report-check quality-report quality-report-check frontmatter-report frontmatter-report-check maturity-report maturity-report-check starter-kits starter-kits-check health-report py-compile shell-check test
 
-check: py-compile shell-check test repo-check docs-check catalog-check index-check site-check site-js-check safety-report-check quality-report-check frontmatter-report-check maturity-report-check starter-kits-check count-skills
+# Every check only reads the tree, so they can run side by side. `make check`
+# runs them in parallel (~10s instead of ~30s on an 8-core laptop); output may
+# interleave, so use `make check-serial` to read one failure in order.
+CHECK_TARGETS := py-compile shell-check test repo-check docs-check catalog-check index-check site-check site-js-check safety-report-check quality-report-check frontmatter-report-check maturity-report-check starter-kits-check count-skills
+JOBS ?= $(shell getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)
+
+check:
+	@$(MAKE) --no-print-directory -j$(JOBS) $(CHECK_TARGETS)
+	@echo "make check: all $(words $(CHECK_TARGETS)) checks passed"
+
+check-serial: $(CHECK_TARGETS)
 
 repo-check:
 	$(PYTHON) scripts/check-repo.py

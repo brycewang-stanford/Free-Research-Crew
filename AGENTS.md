@@ -42,7 +42,7 @@ observable, and easy to merge.
 Run these before handing off repo-level maintenance changes:
 
 ```bash
-make check
+make check          # all checks in parallel (~10 s); make check-serial to read a failure in order
 ```
 
 Equivalent individual commands:

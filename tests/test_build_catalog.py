@@ -78,6 +78,21 @@ Second paragraph.
 
 
 class SkillFileDiscoveryTests(unittest.TestCase):
+    def test_find_skill_files_does_not_follow_symlinked_directories(self) -> None:
+        # Same contract as the rglob it replaced: a linked directory is not
+        # walked (no double counting, no escape from the tree), but a symlink
+        # to a SKILL.md file still counts.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "skills"
+            real = root / "coll" / "real" / "SKILL.md"
+            real.parent.mkdir(parents=True)
+            real.write_text("x", encoding="utf-8")
+            (root / "coll" / "linked-dir").symlink_to(real.parent, target_is_directory=True)
+            (root / "coll" / "file-link").mkdir()
+            (root / "coll" / "file-link" / "SKILL.md").symlink_to(real)
+            found = [p.relative_to(root).as_posix() for p in build_catalog.find_skill_files(root)]
+        self.assertEqual(found, ["coll/file-link/SKILL.md", "coll/real/SKILL.md"])
+
     def test_iter_skill_files_is_case_insensitive_and_preserves_paths(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             skills_dir = Path(tmp) / "skills"

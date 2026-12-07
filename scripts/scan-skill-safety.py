@@ -421,15 +421,20 @@ def iter_files(roots: list[Path], max_bytes: int) -> list[Path]:
             continue
         if not root.exists():
             continue
-        for path in root.rglob("*"):
-            try:
-                parts = path.relative_to(root).parts
-            except ValueError:
-                parts = path.parts
-            if any(part in SKIP_DIRS for part in parts):
-                continue
-            if path.is_file() and is_probably_text(path, max_bytes):
-                files.append(path)
+        # os.walk with in-place pruning: a SKIP_DIRS directory is never entered
+        # (rglob walked it and filtered afterwards). Symlinked directories are
+        # not followed, as with rglob. Only names *below* the root are checked,
+        # so a root that sits inside e.g. build/ is still scanned.
+        found: list[Path] = []
+        for dirpath, dirnames, filenames in os.walk(root):
+            dirnames[:] = [name for name in dirnames if name not in SKIP_DIRS]
+            for filename in filenames:
+                if filename in SKIP_DIRS:
+                    continue
+                path = Path(dirpath, filename)
+                if is_probably_text(path, max_bytes) and path.is_file():
+                    found.append(path)
+        files.extend(sorted(found))
     return files
 
 

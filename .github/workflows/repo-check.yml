@@ -80,7 +80,7 @@ jobs:
         # follow GitHub rename redirects that token-auth submodule clones don't.
         run: |
           git submodule sync
-          git submodule update --init --depth 1 --jobs 4
+          git submodule update --init --depth 1 --jobs 8
 
       - name: Set up Python
         uses: actions/setup-python@v5
