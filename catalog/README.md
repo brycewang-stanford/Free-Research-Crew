@@ -41,7 +41,12 @@ make frontmatter-report # refreshes the frontmatter conformance report
 make maturity-report    # refreshes the per-skill depth / maturity report
 make starter-kits       # refreshes the per-stage starter kits (STARTER-KITS.md + JSON)
 make check    # verifies generated files are current, writes nothing
+make find Q="difference in differences"   # search search-index.json from the terminal
 ```
+
+`tools/find_skills.py` ranks skills by name, facet tags and trigger text; `--tag`,
+`--collection`, `--json`, and `--install DEST` (safety-gated, refuses overwrites) work
+on top of the same index the website uses.
 
 No third-party dependencies — standard-library Python 3.9+.
 

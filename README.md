@@ -194,6 +194,10 @@ cd Free-Research-Crew
 
 # 已经克隆过？补齐缺失子模块
 ./setup.sh
+
+# 在终端里检索全部技能，挑中的可以直接安装
+python3 tools/find_skills.py "regression discontinuity" --limit 3
+python3 tools/find_skills.py "regression discontinuity" --limit 1 --install ~/.claude/skills
 ```
 
 > 📊 实时排名见 [**STARS.md**](STARS.md) —— 由 [GitHub Action](.github/workflows/update-stars.yml) 每周自动刷新。

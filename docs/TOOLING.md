@@ -25,6 +25,7 @@ catalog artifact is derived from them and from `.gitmodules`.
         │              catalog/collections/*.md
         │
         ├─► build_index.py        ──► catalog/search-index.json   ──► site/ (browser)
+        │                             │                           └► tools/find_skills.py (terminal search + install)
         │                             catalog/collisions.json
         │
         ├─► build_quality_report.py ──► catalog/QUALITY.md   (reads skills.json + SKILL.md)
