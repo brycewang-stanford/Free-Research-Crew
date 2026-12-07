@@ -55,7 +55,9 @@ IDLE_CAP_SECONDS = 300
 SUBAGENT_SLACK = timedelta(minutes=10)
 # `crew.py init` or a gate decision marks a PI session; the read-only `gate ... check`
 # (which audits and maintenance sessions also run) does not.
-PI_ACTION = re.compile(r"crew\.py[\"']?\s+(?:init\s|gate\s[^\n;&|]*?\b(?:request|approve|reject)\b)")
+# The decision is its own word (not part of a path like pull-request-study), and a
+# backslash-continued line still counts.
+PI_ACTION = re.compile(r"crew\.py[\"']?\s+(?:init\s|gate\s(?:[^\n;&|]|\\\n)*?\s(?:request|approve|reject)(?=\s|$))")
 TOKEN_FIELDS = ("input", "output", "cache_read", "cache_write_5m", "cache_write_1h")
 
 

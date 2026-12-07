@@ -1042,7 +1042,8 @@ def approval_errors(ws: Path, plan: dict, gate_name: str) -> list[str]:
 
 def earlier_gate_blocker(gates: dict, gate_name: str) -> str | None:
     for earlier in GATES[:GATES.index(gate_name)]:
-        if (gates.get(earlier) or {}).get("status") != "approved":
+        gate = gates.get(earlier)
+        if not isinstance(gate, dict) or gate.get("status") != "approved":
             return earlier
     return None
 
@@ -1108,6 +1109,9 @@ def cmd_gate(args: argparse.Namespace) -> int:
         return gate_check(ws, plan, args.gate)
     gates = plan.setdefault("gates", {})
     gate = gates.setdefault(args.gate, {"status": "pending"})
+    if not isinstance(gate, dict):
+        print(f"ERROR: plan.json gates.{args.gate} is not an object; run `crew.py validate`", file=sys.stderr)
+        return 1
     if args.action == "request":
         if gate.get("status") == "approved":
             print(f"ERROR: gate {args.gate!r} is already approved", file=sys.stderr)
@@ -1274,8 +1278,10 @@ def review_problems(ws: Path, review_id: str) -> list[str]:
         target, number = review.get("target"), review.get("round")
     except (OSError, ValueError, AttributeError):
         return problems
-    if isinstance(number, int) and not isinstance(number, bool):
-        seen = {r["round"] for r in reviews_of(ws, target)}
+    if type(number) is int:
+        # earlier rounds must be recorded, not just written (0.1 workspaces never recorded any)
+        legacy = read_object(ws / "crew.json").get("protocol") == "0.1"
+        seen = {r["round"] for r in reviews_of(ws, target) if legacy or r.get("recorded")}
         missing = sorted(set(range(1, number)) - seen)
         if missing:
             problems.append(f"reviews: target {target!r} is missing round(s) {', '.join(map(str, missing))} "
@@ -1695,35 +1701,38 @@ SETTLED = ("resolved", "withdrawn", "conceded")
 
 def reviews_of(ws: Path, target: str) -> list[dict]:
     reviews, _ = read_reviews(ws)
-    found = [r for r in reviews.values() if r.get("target") == target and isinstance(r.get("round"), int)]
+    # type(...) is int: JSON `true` is a bool, which isinstance(..., int) would let in as round 1
+    found = [r for r in reviews.values() if r.get("target") == target and type(r.get("round")) is int]
     return sorted(found, key=lambda r: r["round"])
 
 
 CHANGES_SKIP_DIRS = {".venv", "venv", "__pycache__", ".git", ".superseded", "briefs", "reviews"}
 
 
-def ignore_patterns(ws: Path) -> list[str]:
+def ignore_patterns(ws: Path) -> list[tuple[str, bool]]:
     """The workspace .gitignore's file patterns, such as the LaTeX build files `crew.py init`
-    lists. Directory patterns (`data/derived/`) are left out on purpose: a reviewer should
-    still hear that derived data changed."""
+    lists, as (pattern, anchored). Directory patterns (`data/derived/`) are left out on
+    purpose: a reviewer should still hear that derived data changed."""
     path = ws / ".gitignore"
     if not path.is_file():
         return []
     lines = (line.strip() for line in path.read_text(encoding="utf-8", errors="replace").splitlines())
-    return [line.lstrip("/") for line in lines
+    # as in git, a pattern with a slash (leading or inside) is anchored to the workspace root;
+    # one without matches the file name at any depth
+    return [(line.lstrip("/"), "/" in line) for line in lines
             if line and not line.startswith(("#", "!")) and not line.endswith("/")]
 
 
-def ignored(relative: str, patterns: list[str]) -> bool:
+def ignored(relative: str, patterns: list[tuple[str, bool]]) -> bool:
     name = relative.rsplit("/", 1)[-1]
-    return any(fnmatch.fnmatchcase(relative, pattern)
-               or ("/" not in pattern and fnmatch.fnmatchcase(name, pattern)) for pattern in patterns)
+    return any(fnmatch.fnmatchcase(relative if anchored else name, pattern) for pattern, anchored in patterns)
 
 
 def modified_since(ws: Path, cutoff: float, known: set[str]) -> list[str]:
     """Workspace files modified after `cutoff` that are not in `known`, skipping tool state,
-    fetched data (data/raw; the manifest records it) and whatever the workspace .gitignore
-    ignores (LaTeX build files, derived data). Ignored directories are not entered."""
+    fetched data (data/raw; the manifest records it) and the file patterns the workspace
+    .gitignore lists (LaTeX build files); derived data still shows. Skipped directories
+    are not entered."""
     patterns = ignore_patterns(ws)
     found: list[str] = []
     for dirpath, dirnames, filenames in os.walk(ws):

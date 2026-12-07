@@ -32,6 +32,8 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX_PATH = ROOT / "catalog" / "search-index.json"
 
 _WORD_RE = re.compile(r"[a-z0-9]+")
+# A skill name becomes a directory name under DEST; names come from third-party frontmatter.
+SAFE_NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]*")
 STOPWORDS = frozenset(
     "a an and for in of on or the to with use using skill skills how what when which".split()
 )
@@ -156,6 +158,13 @@ def _safety_gate():
 def install(hits: list[Hit], dest: Path, dry_run: bool, force: bool, allow_flagged: bool,
             root: Path = ROOT, gate=None) -> int:
     dest = dest.expanduser()
+    for hit in hits:
+        name = str(hit.skill.get("name", ""))
+        # no "/", no leading "." (so never "." or ".."), never empty: the target stays a child of DEST
+        if not SAFE_NAME_RE.fullmatch(name):
+            print(f"ERROR: {hit.skill.get('path')}: skill name {name!r} is not a safe directory name; "
+                  "copy it by hand", file=sys.stderr)
+            return 1
     names = [h.skill.get("name", "").lower() for h in hits]
     clashes = sorted({n for n in names if names.count(n) > 1})
     if clashes:
@@ -176,7 +185,7 @@ def install(hits: list[Hit], dest: Path, dry_run: bool, force: bool, allow_flagg
             print(f"ERROR: {skill['path']} is not checked out; run ./setup.sh first", file=sys.stderr)
             return 1
         target = dest / skill["name"]
-        if target.exists() and not force:
+        if (target.exists() or target.is_symlink()) and not force:
             print(f"ERROR: {target} already exists (use --force to replace)", file=sys.stderr)
             return 1
         planned.append((skill_dir, target))
@@ -194,7 +203,9 @@ def install(hits: list[Hit], dest: Path, dry_run: bool, force: bool, allow_flagg
         print(f"{'would copy' if dry_run else 'copy'} {src.relative_to(root)} -> {target}")
         if dry_run:
             continue
-        if target.exists():
+        if target.is_symlink() or target.is_file():
+            target.unlink()  # a linked install (or a dangling link): replace the link, not its target
+        elif target.exists():
             shutil.rmtree(target)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(src, target, symlinks=True)

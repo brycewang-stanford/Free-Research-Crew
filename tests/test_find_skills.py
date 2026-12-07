@@ -114,6 +114,26 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("root skill", out)
 
+    def test_unsafe_names_are_refused(self) -> None:
+        for name in ("", "../x", "/abs", ".hidden", "a/b"):
+            code, out = self.run_install([self.hit(name, "skills/c/one/SKILL.md")], force=True)
+            self.assertEqual(code, 1, name)
+            self.assertIn("not a safe directory name", out)
+        self.assertFalse(self.dest.exists())
+
+    def test_force_replaces_a_symlinked_install_not_its_target(self) -> None:
+        elsewhere = self.root / "elsewhere"
+        elsewhere.mkdir()
+        (elsewhere / "keep.txt").write_text("keep")
+        self.dest.mkdir()
+        (self.dest / "one").symlink_to(elsewhere, target_is_directory=True)
+        hits = [self.hit("one", "skills/c/one/SKILL.md")]
+        self.assertEqual(self.run_install(hits)[0], 1)  # exists: needs --force
+        self.assertEqual(self.run_install(hits, force=True)[0], 0)
+        self.assertFalse((self.dest / "one").is_symlink())
+        self.assertTrue((self.dest / "one" / "SKILL.md").exists())
+        self.assertTrue((elsewhere / "keep.txt").exists())
+
     def test_dry_run_writes_nothing(self) -> None:
         code, out = self.run_install([self.hit("one", "skills/c/one/SKILL.md")], dry_run=True)
         self.assertEqual(code, 0)

@@ -895,11 +895,38 @@ class ToolUpgradeTest(unittest.TestCase):
     def test_review_command_refuses_a_gap_in_rounds(self) -> None:
         write_review(self.ws, "code", 1)
         write_review(self.ws, "code", 3)
+        self.assertEqual(call("review", str(self.ws), "code-r1")[0], 0)  # its own gap does not block round 1
         code, out = call("review", str(self.ws), "code-r3")
         self.assertEqual(code, 1)
-        self.assertIn("missing round(s) 2", out)
+        self.assertIn("missing round(s) 2 ", out)
         self.assertNotIn("recorded", json.loads((self.ws / "reviews" / "code-r3" / "review.json").read_text()))
-        self.assertEqual(call("review", str(self.ws), "code-r1")[0], 0)
+
+    def test_gap_check_needs_recorded_integer_rounds(self) -> None:
+        write_review(self.ws, "design", 1)  # written, not recorded
+        write_review(self.ws, "design", 2)
+        code, out = call("review", str(self.ws), "design-r2")
+        self.assertEqual(code, 1)
+        self.assertIn("missing round(s) 1", out)
+        edit_json(self.ws / "reviews" / "design-r1" / "review.json", lambda r: r.update(round=True))
+        self.assertEqual(call("review", str(self.ws), "design-r2")[0], 1)  # `true` is not round 1
+
+    def test_gate_commands_survive_a_non_object_gate(self) -> None:
+        edit_json(self.ws / "plan.json", lambda p: p["gates"].update(question="x"))
+        code, out = call("gate", str(self.ws), "design", "check")
+        self.assertEqual(code, 1)
+        self.assertIn("'question' must be approved first", out)
+        code, out = call("gate", str(self.ws), "question", "request")
+        self.assertEqual(code, 1)
+        self.assertIn("is not an object", out)
+
+    def test_gitignore_anchoring_is_kept(self) -> None:
+        (self.ws / ".gitignore").write_text("/notes.md\n*.tmp\npaper/*.log\n")
+        patterns = crew.ignore_patterns(self.ws)
+        self.assertTrue(crew.ignored("notes.md", patterns))
+        self.assertFalse(crew.ignored("paper/notes.md", patterns))
+        self.assertTrue(crew.ignored("code/deep/x.tmp", patterns))
+        self.assertTrue(crew.ignored("paper/main.log", patterns))
+        self.assertFalse(crew.ignored("main.log", patterns))
 
     def test_gate_check_shows_findings_and_writes_nothing(self) -> None:
         self.h.fill_plan()
@@ -1050,6 +1077,8 @@ class UsageAttributionTest(unittest.TestCase):
         self.assertTrue(usage.PI_ACTION.search("python3 crew.py init ws --track cs --title T"))
         self.assertTrue(usage.PI_ACTION.search("crew.py gate ws question request --note n"))
         self.assertFalse(usage.PI_ACTION.search("crew.py gate ws question check"))
+        self.assertFalse(usage.PI_ACTION.search("crew.py gate gallery/pull-request-study question check"))
+        self.assertTrue(usage.PI_ACTION.search("crew.py gate ws question \\\n  request --note n"))
         with tempfile.TemporaryDirectory() as tmp:
             transcript = Path(tmp) / "t.jsonl"
             transcript.write_text('{"cmd": "crew.py status other-ws"}\n')
