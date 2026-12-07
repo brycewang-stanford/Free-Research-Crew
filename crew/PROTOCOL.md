@@ -69,11 +69,13 @@ in the paper's AI-use statement.
   "contribution": "…",
   "design": {"summary": "…", "method": "…", "data": "…", "analysis_plan": ["…"], "threats": ["…"]},
   "tasks": [{"id": "t1", "title": "…", "owner": "scout", "status": "todo"}],
-  "gates": {"question": {"status": "pending"}, "design": {}, "results": {}, "submission": {}}
+  "gates": {"question": {"status": "pending"}, "design": {"status": "pending"},
+            "results": {"status": "pending"}, "submission": {"status": "pending"}}
 }
 ```
 
-Task `status` is `todo`, `doing`, `done` or `blocked`. `owner` is a crew role.
+Task `status` is `todo`, `doing`, `done` or `blocked`. `owner` is a crew role. A task may
+carry a one-line `note`. Change the board with `crew.py task`, which logs each change.
 
 ### `refs.bib` and `sources/sources.json`
 
@@ -207,16 +209,19 @@ The Reviewer writes `reviews/<id>/review.json`:
 python3 crew.py init <ws> --track cs|social-science --title "…" [--seed <id>]
 python3 crew.py status <ws>
 python3 crew.py validate <ws> [--strict]
-python3 crew.py gate <ws> <gate> request|approve|reject [--by "<human>"] [--note "…"]
-python3 crew.py run <ws> --id … --role … --kind … [--code …] [--input …] [--metrics …] [--unreviewed "…"] -- <command>
-python3 crew.py review <ws> <review-id>          # record a review and stamp the files it read
+python3 crew.py gate <ws> <gate> request|approve|reject [--by "<human>"] [--note "…"] [--accept-findings F1,F2]
+python3 crew.py gate <ws> <gate> check           # read-only: verdict, kill argument, open findings, and whether approval would pass
+python3 crew.py task <ws> add <id> --owner <role> --title "…" [--status …] [--note "…"]
+python3 crew.py task <ws> todo|doing|done|blocked <id> [--note "…"]   # move a task on the board and log it
+python3 crew.py run <ws> --id … --role … --kind … [--code …] [--input …] [--output …] [--metrics …] [--replace] [--unreviewed "…"] -- <command>
+python3 crew.py review <ws> <review-id>          # record a review and stamp the files it read; refuses a gap in rounds
 python3 crew.py numbers <ws>                     # paper/numbers.tex and paper/process.tex
 python3 crew.py log <ws> --role <role> --action <verb> [--detail "…"]
 python3 crew.py brief <ws> <role> [--file brief.md] [--note "…"]   # archive a brief in briefs/ and log it
-python3 crew.py rerun <ws> [--rtol 1e-6] [--reuse-data] [--setup "<shell command>"]
-python3 crew.py changes <ws> <target> [--round N] [--json]   # what changed since the last recorded review round (read-only)
+python3 crew.py rerun <ws> [--rtol 1e-6] [--atol 1e-9] [--reuse-data] [--setup "<shell command>"]
+python3 crew.py changes <ws> <target> [--round N] [--limit 40] [--json]   # what changed since the last recorded review round (read-only)
 python3 crew.py next <ws> [--json]               # the PI's next steps; `parallel:` lines can run together (read-only)
-python3 cross_review.py <ws> <target> <round> [--via codex|claude] [--model …] [--effort …]   # Reviewer on another provider's model
+python3 cross_review.py <ws> <target> [<round>] [--via codex|claude] [--model …] [--effort …]   # Reviewer on another provider's model
 ```
 
 `--strict` also fails when data, code or output files recorded in the ledger are absent,

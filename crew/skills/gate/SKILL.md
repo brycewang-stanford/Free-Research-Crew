@@ -12,8 +12,10 @@ Arguments: $ARGUMENTS
 This command exists so that a gate is passed only by the human. It is invoked by the
 user; never run it, or the underlying command, on your own initiative.
 
-1. Before recording an approval, show the user the Reviewer's latest verdict and every
-   open finding for this stage (`crew.py status <workspace>`), unless you just did.
+1. Before recording an approval, show the user the Reviewer's latest verdict, its kill
+   argument and every open finding for this stage, unless you just did. The read-only
+   `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/crew.py" gate <workspace> <gate> check` prints all
+   three and says whether the approval would go through.
 2. Record the decision, with the user's name and their words:
    `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/crew.py" gate <workspace> <gate> approve|reject --by "<user's name>" --note "<their words>"`
    If you do not know the user's name, ask.

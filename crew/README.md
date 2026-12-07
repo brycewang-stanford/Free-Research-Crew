@@ -79,6 +79,10 @@ Between gates, `python3 crew/scripts/crew.py next <ws>` (from a clone; the plugi
 copy is at `${CLAUDE_PLUGIN_ROOT}/scripts/crew.py`) lists the next steps and what can run
 in parallel, and the Reviewer starts round 2 and later from
 `python3 crew/scripts/crew.py changes <ws> <target>` (what changed since its last round).
+Before you decide a gate, `crew.py gate <ws> <gate> check` prints what you are asked to
+approve (verdict, kill argument, every open finding) and whether the approval would go
+through; it changes nothing. `crew.py task` keeps the task board in `plan.json` and logs
+each move.
 
 The crew stops at each gate — question, design, results, submission — and shows you the
 Reviewer's verdict and open objections. Nothing proceeds until you approve.

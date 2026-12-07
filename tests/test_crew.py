@@ -881,7 +881,183 @@ class RobustnessTest(unittest.TestCase):
         self.assertEqual(call("gate", str(self.ws), "design", "request")[0], 0)
 
 
+class ToolUpgradeTest(unittest.TestCase):
+    """2026-12-07 pass: gate check, task board, review gaps, atomic approval, small fixes."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.ws = Path(self.tmp.name) / "ws"
+        self.assertEqual(call("init", str(self.ws), "--track", "cs", "--title", "T")[0], 0)
+        self.h = CrewWorkspaceTest()
+        self.h.ws = self.ws
+
+    def test_review_command_refuses_a_gap_in_rounds(self) -> None:
+        write_review(self.ws, "code", 1)
+        write_review(self.ws, "code", 3)
+        code, out = call("review", str(self.ws), "code-r3")
+        self.assertEqual(code, 1)
+        self.assertIn("missing round(s) 2", out)
+        self.assertNotIn("recorded", json.loads((self.ws / "reviews" / "code-r3" / "review.json").read_text()))
+        self.assertEqual(call("review", str(self.ws), "code-r1")[0], 0)
+
+    def test_gate_check_shows_findings_and_writes_nothing(self) -> None:
+        self.h.fill_plan()
+        write_review(self.ws, "question", verdict="block", findings=[CRITICAL])
+        plan_before = (self.ws / "plan.json").read_bytes()
+        log_before = (self.ws / "log.jsonl").read_bytes()
+        code, out = call("gate", str(self.ws), "question", "check")
+        self.assertEqual(code, 1)
+        self.assertIn("F1 [critical] open", out)
+        self.assertIn("Kill argument: The strongest objection", out)
+        self.assertIn("open critical finding(s) F1", out)
+        self.assertEqual((self.ws / "plan.json").read_bytes(), plan_before)
+        self.assertEqual((self.ws / "log.jsonl").read_bytes(), log_before)
+
+    def test_gate_check_passes_when_approval_would(self) -> None:
+        self.h.fill_plan()
+        write_review(self.ws, "question")
+        code, out = call("gate", str(self.ws), "question", "check")
+        self.assertEqual(code, 0, out)
+        self.assertIn("would go through", out)
+        code, out = call("gate", str(self.ws), "design", "check")
+        self.assertEqual(code, 1)
+        self.assertIn("'question' must be approved first", out)
+
+    def test_failed_approval_never_touches_plan_json(self) -> None:
+        self.h.fill_plan()
+        before = (self.ws / "plan.json").read_bytes()
+        code, _ = self.h.approve("question")  # no review yet
+        self.assertEqual(code, 1)
+        self.assertEqual((self.ws / "plan.json").read_bytes(), before)
+
+        def boom(*args, **kwargs):
+            raise RuntimeError("interrupted")
+        original = crew.validate
+        crew.validate = boom
+        try:
+            with self.assertRaises(RuntimeError):
+                self.h.approve("question")
+        finally:
+            crew.validate = original
+        self.assertEqual((self.ws / "plan.json").read_bytes(), before)
+
+    def test_repeated_request_keeps_the_first_request_time(self) -> None:
+        self.assertEqual(call("gate", str(self.ws), "question", "request", "--note", "a")[0], 0)
+        edit_json(self.ws / "plan.json",
+                  lambda p: p["gates"]["question"].update(requested_on="2026-01-01T00:00:00Z"))
+        self.assertEqual(call("gate", str(self.ws), "question", "request", "--note", "b")[0], 0)
+        gate = json.loads((self.ws / "plan.json").read_text())["gates"]["question"]
+        self.assertEqual(gate["requested_on"], "2026-01-01T00:00:00Z")
+        self.assertEqual(gate["summary"], "b")
+
+    def test_task_add_and_move_are_logged(self) -> None:
+        code, out = call("task", str(self.ws), "add", "t1", "--owner", "scout", "--title", "find sources")
+        self.assertEqual(code, 0, out)
+        code, out = call("task", str(self.ws), "blocked", "t1", "--note", "paywalled")
+        self.assertEqual(code, 0, out)
+        task = json.loads((self.ws / "plan.json").read_text())["tasks"][0]
+        self.assertEqual((task["status"], task["owner"], task["note"]), ("blocked", "scout", "paywalled"))
+        self.assertIn("t1 todo -> blocked", (self.ws / "log.jsonl").read_text())
+        self.assertEqual(crew.validate(self.ws)[0], [])
+
+    def test_task_errors_name_the_fix(self) -> None:
+        call("task", str(self.ws), "add", "t1", "--owner", "scout", "--title", "x")
+        code, out = call("task", str(self.ws), "done", "t9")
+        self.assertEqual(code, 1)
+        self.assertIn("known: t1", out)
+        self.assertEqual(call("task", str(self.ws), "add", "t1", "--owner", "scout", "--title", "y")[0], 1)
+        self.assertEqual(call("task", str(self.ws), "add", "t2")[0], 1)  # needs --owner and --title
+
+    def test_protocol_plan_example_has_valid_gates(self) -> None:
+        text = (ROOT / "crew" / "PROTOCOL.md").read_text(encoding="utf-8")
+        block = text.split("### `plan.json`", 1)[1].split("```json", 1)[1].split("```", 1)[0]
+        example = json.loads(block.replace("…", "x"))
+        for name in crew.GATES:
+            self.assertIn(example["gates"][name].get("status"), crew.GATE_STATUSES, name)
+
+    def test_percent_format_is_escaped_for_latex(self) -> None:
+        text = crew.render_numbers([{"id": "c1", "kind": "result", "macro": "Share",
+                                     "value": 0.1234, "format": ".1%"}])
+        self.assertIn("\\newcommand{\\Share}{12.3\\%}", text)
+
+    def test_percent_value_typed_by_hand_is_flagged(self) -> None:
+        claims = [{"id": "c1", "kind": "result", "macro": "Share", "value": 0.1234, "format": ".1%"}]
+        (self.ws / "paper" / "main.tex").write_text("The share is 12.3\\% here.\n")
+        found = crew.hand_typed_numbers(self.ws, claims, {})
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("\\Share", found[0])
+
+    def test_status_survives_a_broken_plan(self) -> None:
+        (self.ws / "plan.json").write_text("{not json")
+        code, out = call("status", str(self.ws))
+        self.assertEqual(code, 0, out)
+        self.assertIn("run `crew.py validate`", out)
+        (self.ws / "plan.json").write_text(json.dumps({"gates": {"question": "x"}, "tasks": ["x"]}))
+        self.assertEqual(call("status", str(self.ws))[0], 0)
+
+    def test_brief_from_a_missing_file_is_an_error(self) -> None:
+        code, out = call("brief", str(self.ws), "scout", "--file", str(self.ws / "nope.md"))
+        self.assertEqual(code, 1)
+        self.assertIn("ERROR: cannot read the brief", out)
+
+    def test_changes_skips_ignored_build_files_but_not_derived_data(self) -> None:
+        write_review(self.ws, "paper", 1, files_read=["paper/main.tex"])
+        (self.ws / "paper" / "main.tex").write_text("x\n")
+        self.assertEqual(call("review", str(self.ws), "paper-r1")[0], 0)
+        stamp = json.loads((self.ws / "reviews" / "paper-r1" / "review.json").read_text())["recorded"]
+        later = crew.parse_time(stamp).timestamp() + 5
+        (self.ws / "data" / "derived").mkdir(parents=True, exist_ok=True)
+        for name in ("paper/main.aux", "paper/main.log", "paper/notes.tex", "data/derived/panel.csv"):
+            path = self.ws / name
+            path.write_text("x\n")
+            import os
+            os.utime(path, (later, later))
+        code, out = call("changes", str(self.ws), "paper", "--json")
+        self.assertEqual(code, 0, out)
+        elsewhere = json.loads(out)["other_files_modified"]
+        self.assertIn("paper/notes.tex", elsewhere)
+        self.assertIn("data/derived/panel.csv", elsewhere)
+        self.assertNotIn("paper/main.aux", elsewhere)
+        self.assertNotIn("paper/main.log", elsewhere)
+
+    def test_validate_hashes_each_file_once(self) -> None:
+        self.h.to_design()
+        self.h.run_main()
+        calls: list[str] = []
+        original = crew.hashlib.sha256
+
+        def counting(*args, **kwargs):
+            calls.append("x")
+            return original(*args, **kwargs)
+        crew.hashlib.sha256 = counting
+        try:
+            errors = crew.validate(self.ws)[0]
+            first = len(calls)
+            crew.validate(self.ws)
+        finally:
+            crew.hashlib.sha256 = original
+        self.assertEqual(errors, [])
+        self.assertEqual(len(calls), 2 * first)  # the memo lives for one validate only
+        self.assertIsNone(crew._HASH_MEMO)
+
+
 class UsageAttributionTest(unittest.TestCase):
+    def test_read_only_gate_check_is_not_a_pi_session(self) -> None:
+        spec = importlib.util.spec_from_file_location("crew_usage2", ROOT / "crew" / "scripts" / "usage.py")
+        usage = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(usage)
+        self.assertTrue(usage.PI_ACTION.search("python3 crew.py init ws --track cs --title T"))
+        self.assertTrue(usage.PI_ACTION.search("crew.py gate ws question request --note n"))
+        self.assertFalse(usage.PI_ACTION.search("crew.py gate ws question check"))
+        with tempfile.TemporaryDirectory() as tmp:
+            transcript = Path(tmp) / "t.jsonl"
+            transcript.write_text('{"cmd": "crew.py status other-ws"}\n')
+            spaces = [usage.Workspace(Path(tmp) / "my-ws")]
+            self.assertFalse(usage.could_be_pi(transcript, spaces))
+            transcript.write_text('{"cmd": "crew.py gate my-ws question request"}\n')
+            self.assertTrue(usage.could_be_pi(transcript, spaces))
+
     def test_a_workspace_is_not_mentioned_by_a_longer_name(self) -> None:
         spec = importlib.util.spec_from_file_location("crew_usage", ROOT / "crew" / "scripts" / "usage.py")
         usage = importlib.util.module_from_spec(spec)

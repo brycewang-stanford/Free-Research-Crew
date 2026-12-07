@@ -53,7 +53,9 @@ PRICES_AS_OF = "2026-11-03"
 BRIEF_ROLE = re.compile(r"briefs/\d{8}T\d{6}Z-([a-z-]+)\.md")
 IDLE_CAP_SECONDS = 300
 SUBAGENT_SLACK = timedelta(minutes=10)
-PI_ACTION = re.compile(r"crew\.py[\"']?\s+(init|gate)\s")
+# `crew.py init` or a gate decision marks a PI session; the read-only `gate ... check`
+# (which audits and maintenance sessions also run) does not.
+PI_ACTION = re.compile(r"crew\.py[\"']?\s+(?:init\s|gate\s[^\n;&|]*?\b(?:request|approve|reject)\b)")
 TOKEN_FIELDS = ("input", "output", "cache_read", "cache_write_5m", "cache_write_1h")
 
 
@@ -126,6 +128,18 @@ def first_context(path: Path) -> str:
             if cwd and text:
                 break
     return cwd + "\n" + text
+
+
+def could_be_pi(path: Path, spaces: list) -> bool:
+    """False only when the transcript surely names no workspace in a `crew.py` command."""
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return False
+    if b"crew.py" not in data:
+        return False
+    # JSON may escape a non-ASCII name as \uXXXX, so only ASCII names are a safe filter
+    return any(not ws.name.isascii() or ws.name.encode() in data for ws in spaces)
 
 
 class Workspace:
@@ -258,6 +272,11 @@ def main(argv: list[str] | None = None) -> int:
                 for ws in owners:
                     ws.role_minutes[role.group(1)].append((busy, span))
 
+        # A session is a PI session only if one of its shell commands runs `crew.py` on a
+        # workspace by name, so a transcript whose bytes contain neither cannot count. Skip it
+        # before the JSON parse, which is most of the time on a machine with many projects.
+        if not could_be_pi(main_path, spaces):
+            continue
         rows = list(requests(main_path))
         pi_of = [ws for ws in spaces if any(PI_ACTION.search(cmd) and ws.mentioned_in(cmd)
                                             for *_, shell in rows for cmd in shell)]

@@ -12,7 +12,9 @@ the target, the round and the track. It reads the files itself, inside a
 sandbox that lets it write only within the workspace.
 
 Usage:
-  python3 cross_review.py <workspace> <target> <round> [--via codex|claude] [--model MODEL]
+  python3 cross_review.py <workspace> <target> [<round>] [--via codex|claude] [--model MODEL]
+
+<round> defaults to the next one: the highest recorded round of <target> plus one.
 
 Requires the chosen CLI, logged in. Sends the workspace's files to that provider.
 """
@@ -73,7 +75,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("workspace")
     parser.add_argument("target", choices=crew.REVIEW_TARGETS)
-    parser.add_argument("round", type=int)
+    parser.add_argument("round", type=int, nargs="?",
+                        help="review round (default: the latest recorded round of the target + 1)")
     parser.add_argument("--via", choices=("codex", "claude"), default="codex",
                         help="codex: review on OpenAI (crew runs on Claude); claude: review on Claude (crew runs on Codex)")
     parser.add_argument("--model", help="model for the reviewer (default: the CLI's configured model)")
@@ -87,6 +90,9 @@ def main(argv: list[str] | None = None) -> int:
     if not (ws / "crew.json").exists():
         print(f"ERROR: {ws} is not a crew workspace", file=sys.stderr)
         return 1
+    if args.round is None:
+        recorded = [r["round"] for r in crew.reviews_of(ws, args.target) if r.get("recorded")]
+        args.round = max(recorded, default=0) + 1
     if args.round < 1 or args.round > crew.MAX_REVIEW_ROUNDS:
         print(f"ERROR: round must be between 1 and {crew.MAX_REVIEW_ROUNDS}", file=sys.stderr)
         return 1
@@ -141,22 +147,12 @@ def main(argv: list[str] | None = None) -> int:
     if reviewer.get("model") != model or reviewer.get("independence") != "cross-family":
         reviewer.update(model=model, independence="cross-family", via=args.via)
         crew.write_json(record, review)
-    errors, _ = crew.validate(ws)
-    # its own record's errors, and a gap in this target's rounds (which `crew.py review` also refuses)
-    own = [e for e in errors if f"reviews/{args.target}-r{args.round}" in e
-           or e.startswith(f"reviews: target {args.target!r} is missing round")]
+    # record it exactly as `crew.py review` does: same refusals (its own errors, a gap in the
+    # target's rounds), then stamp the files it read with their hashes
+    recorded, own = crew.record_review(ws, f"{args.target}-r{args.round}", f"via={args.via}")
     for message in own:
         print(f"ERROR: {message}", file=sys.stderr)
-    if not own:  # record it as `crew.py review` does: stamp the files it read, with their hashes
-        review = crew.read_json(record)
-        unmatched: list = []
-        review["files_sha256"] = crew.review_files(ws, review.get("files_read") or [], unmatched)
-        for value in unmatched:
-            print(f"WARN: files_read entry {value!r} matches no file in the workspace")
-        review["recorded"] = crew.now()
-        crew.write_json(record, review)
-        crew.append_log(ws, "reviewer", "review-recorded",
-                        f"{args.target}-r{args.round} verdict={review.get('verdict')} via={args.via}")
+    review = recorded or crew.read_json(record)
     print(f"Verdict: {review.get('verdict')}  ({len(review.get('findings') or [])} finding(s))")
     print(f"Kill argument: {review.get('kill_argument', '').strip()}")
     return 1 if own else 0

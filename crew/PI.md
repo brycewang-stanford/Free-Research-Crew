@@ -53,7 +53,8 @@ writes `briefs/<UTC time>-<role>.md` and logs it, and send the agent exactly tha
 Follow-up instructions to an agent that is already running are briefs too. A reader must
 be able to check that no brief leaked an answer, a result, or an opinion.
 
-After each returns, validate, update the task's status in `plan.json`, and go on.
+After each returns, validate, move its task with `CREW task <ws> done|blocked <id> [--note "…"]`
+(`CREW task <ws> add <id> --owner <role> --title "…"` adds one), and go on.
 
 ## Going fast
 
@@ -158,10 +159,12 @@ tell the human that the final PDF differs from the reviewed one in those macros 
 
 ```bash
 CREW gate <ws> <gate> request --note "<one-line summary>"
+CREW gate <ws> <gate> check      # read-only: verdict, kill argument, open findings, blockers
 ```
 
 Then tell the human, in plain words: what was decided, the Reviewer's verdict and its
-kill argument, every open finding, and what approving unlocks. Ask for approve or reject.
+kill argument, every open finding, and what approving unlocks. If `check` reports a
+blocker, fix it before you ask. Ask for approve or reject.
 Stop there.
 
 ## Resuming

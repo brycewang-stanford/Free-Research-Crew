@@ -13,6 +13,7 @@ See crew/PROTOCOL.md for the file formats.
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import hashlib
 import json
 import math
@@ -74,12 +75,29 @@ def parse_time(value: object) -> datetime | None:
         return None
 
 
+# While `validate` runs, file hashes are memoised by (path, size, mtime): the same
+# script or data file is listed by many runs, and one check used to hash it once per run.
+_HASH_MEMO: dict | None = None
+
+
 def sha256(path: Path) -> str:
+    memo, key = _HASH_MEMO, None
+    if memo is not None:
+        try:
+            stat = path.stat()
+            key = (str(path.resolve()), stat.st_size, stat.st_mtime_ns)
+        except OSError:
+            key = None
+        if key is not None and key in memo:
+            return memo[key]
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
             digest.update(chunk)
-    return digest.hexdigest()
+    value = digest.hexdigest()
+    if memo is not None and key is not None:
+        memo[key] = value
+    return value
 
 
 def list_of(value: object) -> list:
@@ -244,6 +262,8 @@ def render_numbers(claims: list[dict]) -> str:
             text = format_value(claim["value"], claim.get("format", ""))
         except (TypeError, ValueError):
             continue
+        # a "%" format (".1%") must not start a LaTeX comment inside the macro
+        text = text.replace("%", "\\%")
         lines.append(f"\\newcommand{{\\{macro}}}{{{text}}}  % {claim.get('id', '?')}")
     return "\n".join(lines) + "\n"
 
@@ -298,7 +318,8 @@ def hand_typed_numbers(ws: Path, claims: list[dict], runs: dict[str, dict]) -> l
         if not macro or claim.get("kind") != "result" or "value" not in claim:
             continue
         try:
-            text = format_value(claim["value"], claim.get("format", "")).lstrip("+-")
+            # a percent format types as "12.3\\%": match the number itself
+            text = format_value(claim["value"], claim.get("format", "")).lstrip("+-").rstrip("%")
         except (TypeError, ValueError):
             continue
         if "." in text and len(text.replace(".", "").lstrip("0")) >= 3:
@@ -417,8 +438,24 @@ def render_process(ws: Path) -> str:
 
 # ---------------------------------------------------------------- validate
 
-def validate(ws: Path, strict: bool = False) -> tuple[list[str], list[str]]:
-    """Return (errors, warnings). `strict` turns missing files into errors."""
+def validate(ws: Path, strict: bool = False, plan: dict | None = None) -> tuple[list[str], list[str]]:
+    """Return (errors, warnings). `strict` turns missing files into errors.
+
+    `plan` checks that plan in place of plan.json on disk, so a change (a gate
+    approval) can be tested before it is written.
+    """
+    global _HASH_MEMO
+    outermost = _HASH_MEMO is None
+    if outermost:
+        _HASH_MEMO = {}
+    try:
+        return _validate(ws, strict, plan)
+    finally:
+        if outermost:
+            _HASH_MEMO = None
+
+
+def _validate(ws: Path, strict: bool, plan_override: dict | None) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
     soft = errors if strict else warnings
@@ -448,7 +485,7 @@ def validate(ws: Path, strict: bool = False) -> tuple[list[str], list[str]]:
     # plan.json
     plan: dict = {}
     try:
-        loaded = read_json(ws / "plan.json")
+        loaded = plan_override if plan_override is not None else read_json(ws / "plan.json")
         plan = loaded if isinstance(loaded, dict) else {}
         if not plan:
             errors.append("plan.json: expected an object")
@@ -949,23 +986,35 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 0
 
 
+def read_object(path: Path) -> dict:
+    """A JSON object file, or {} if it is missing or malformed (validate reports why)."""
+    try:
+        loaded = read_json(path)
+    except (OSError, ValueError):
+        return {}
+    return loaded if isinstance(loaded, dict) else {}
+
+
 def cmd_status(args: argparse.Namespace) -> int:
     ws = require_workspace(args.workspace)
-    meta, plan = read_json(ws / "crew.json"), read_json(ws / "plan.json")
+    meta, plan = read_object(ws / "crew.json"), read_object(ws / "plan.json")
     runs, _ = read_runs(ws)
     claims, _ = read_claims(ws)
     errors, warnings = validate(ws)
     print(f"{meta.get('title')}  [{meta.get('track')}]")
     print("Gates:")
+    gates = plan.get("gates") if isinstance(plan.get("gates"), dict) else {}
     for name in GATES:
-        gate = plan.get("gates", {}).get(name, {})
+        gate = gates.get(name) if isinstance(gates.get(name), dict) else {}
         extra = f" by {gate['decided_by']} on {gate['decided_on']}" if gate.get("decided_by") else ""
         print(f"  {name:<11} {gate.get('status', '?')}{extra}")
     tasks = list_of(plan.get("tasks"))
     if tasks:
         print("Tasks:")
         for task in tasks:
-            print(f"  [{task.get('status', '?'):<7}] {task.get('id')}  {task.get('owner')}: {task.get('title', '')}")
+            if isinstance(task, dict):
+                print(f"  [{task.get('status', '?'):<7}] {task.get('id')}  {task.get('owner')}: "
+                      f"{task.get('title', '')}")
     results = sum(1 for c in claims if c.get("kind") == "result")
     print(f"Runs: {len(runs)}   Claims: {results} result, {len(claims) - results} citation   "
           f"Sources: {len(bib_keys(ws))}")
@@ -975,54 +1024,125 @@ def cmd_status(args: argparse.Namespace) -> int:
         still_open = sum(1 for f in findings if f.get("status") == "open")
         print(f"Review of {target}: round {review.get('round')}, verdict {review.get('verdict')}, "
               f"{still_open} open finding(s), {len(open_critical(review))} critical")
-    print(f"Validation: {len(errors)} error(s), {len(warnings)} warning(s)")
+    print(f"Validation: {len(errors)} error(s), {len(warnings)} warning(s)"
+          + ("; run `crew.py validate` for details" if errors else ""))
+    return 0
+
+
+def approval_errors(ws: Path, plan: dict, gate_name: str) -> list[str]:
+    """Why approving `gate_name` in `plan` (already applied, in memory) would fail."""
+    errors, _ = validate(ws, plan=plan)
+    stale = stale_paper_inputs(ws) if gate_name == "submission" else []
+    if stale:
+        errors.append(f"paper/main.pdf: older than {', '.join(stale[:5])}; recompile the paper")
+    return errors
+
+
+def earlier_gate_blocker(gates: dict, gate_name: str) -> str | None:
+    for earlier in GATES[:GATES.index(gate_name)]:
+        if (gates.get(earlier) or {}).get("status") != "approved":
+            return earlier
+    return None
+
+
+def gate_check(ws: Path, plan: dict, gate_name: str) -> int:
+    """Read-only: what the human is asked to approve, and whether approval would go through."""
+    gates = plan.get("gates") if isinstance(plan.get("gates"), dict) else {}
+    gate = gates.get(gate_name) if isinstance(gates.get(gate_name), dict) else {}
+    print(f"Gate {gate_name}: {gate.get('status', 'pending')}"
+          + (f" (requested {gate['requested_on']})" if gate.get("requested_on") else ""))
+    if gate.get("summary"):
+        print(f"  Request: {gate['summary']}")
+    target = GATE_REVIEW[gate_name]
+    reviews, _ = read_reviews(ws)
+    review = latest_reviews(reviews).get(target)
+    if review is None:
+        print(f"Review of {target}: none yet")
+    else:
+        findings = [f for f in review.get("findings") or [] if isinstance(f, dict)]
+        live = [f for f in findings if f.get("status") not in SETTLED]
+        reviewer = review.get("reviewer") if isinstance(review.get("reviewer"), dict) else {}
+        print(f"Review of {target}: {review.get('id')}, verdict {review.get('verdict')}, "
+              f"{reviewer.get('independence', '?')} reviewer"
+              + ("" if review.get("recorded") else " (NOT recorded with `crew.py review`)"))
+        kill = str(review.get("kill_argument", "")).strip()
+        if kill:
+            print(f"  Kill argument: {kill}")
+        print(f"  Findings in play: {len(live)} of {len(findings)}")
+        for f in sorted(live, key=lambda f: (SEVERITIES.index(f["severity"]) if f.get("severity") in SEVERITIES
+                                             else len(SEVERITIES), str(f.get("id")))):
+            print(f"    {f.get('id')} [{f.get('severity')}] {f.get('status')}: {str(f.get('text', '')).strip()}")
+            if str(f.get("response", "")).strip():
+                print(f"      response: {str(f['response']).strip()}")
+    if gate.get("status") == "approved":
+        print(f"Already approved by {gate.get('decided_by')} on {gate.get('decided_on')}.")
+        return 0
+    blocker = earlier_gate_blocker(gates, gate_name)
+    trial = json.loads(json.dumps(plan))
+    trial.setdefault("gates", {})[gate_name] = {**gate, "status": "approved", "decided_by": "(check)",
+                                                "decided_on": now(), "note": ""}
+    trial["gates"][gate_name].pop("accepted_findings", None)
+    errors = [f"gate {blocker!r} must be approved first"] if blocker else approval_errors(ws, trial, gate_name)
+    if errors:
+        print(f"Approval would FAIL ({len(errors)} error(s)):")
+        for message in errors:
+            print(f"  {message}")
+        return 1
+    print("Approval would go through. Only the human can approve it.")
     return 0
 
 
 def cmd_gate(args: argparse.Namespace) -> int:
     ws = require_workspace(args.workspace)
-    plan = read_json(ws / "plan.json")
+    try:
+        plan = read_json(ws / "plan.json")
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"ERROR: cannot read plan.json ({exc}); run `crew.py validate`", file=sys.stderr)
+        return 1
+    if not isinstance(plan, dict) or not isinstance(plan.get("gates", {}), dict):
+        print("ERROR: plan.json has no gates object; run `crew.py validate`", file=sys.stderr)
+        return 1
+    if args.action == "check":
+        return gate_check(ws, plan, args.gate)
     gates = plan.setdefault("gates", {})
     gate = gates.setdefault(args.gate, {"status": "pending"})
-    before = dict(gate)
     if args.action == "request":
         if gate.get("status") == "approved":
             print(f"ERROR: gate {args.gate!r} is already approved", file=sys.stderr)
             return 1
-        for earlier in GATES[:GATES.index(args.gate)]:
-            if gates.get(earlier, {}).get("status") != "approved":
-                print(f"ERROR: gate {earlier!r} must be approved before {args.gate!r} is requested",
-                      file=sys.stderr)
-                return 1
-        gate.update({"status": "requested", "requested_on": now(), "summary": args.note or ""})
+        blocker = earlier_gate_blocker(gates, args.gate)
+        if blocker:
+            print(f"ERROR: gate {blocker!r} must be approved before {args.gate!r} is requested",
+                  file=sys.stderr)
+            return 1
+        # a repeated request updates the summary but keeps the time the human was first asked,
+        # so the gate wait reported by usage.py is not shortened
+        asked = gate.get("requested_on") if gate.get("status") == "requested" else None
+        gate.update({"status": "requested", "requested_on": asked or now(), "summary": args.note or ""})
     else:
         if not args.by:
             print("ERROR: --by <human name> is required to approve or reject a gate", file=sys.stderr)
             return 1
         if args.action == "approve":
-            index = GATES.index(args.gate)
-            for earlier in GATES[:index]:
-                if gates.get(earlier, {}).get("status") != "approved":
-                    print(f"ERROR: gate {earlier!r} must be approved first", file=sys.stderr)
-                    return 1
+            blocker = earlier_gate_blocker(gates, args.gate)
+            if blocker:
+                print(f"ERROR: gate {blocker!r} must be approved first", file=sys.stderr)
+                return 1
         status = "approved" if args.action == "approve" else "rejected"
         gate.update({"status": status, "decided_by": args.by, "decided_on": now(), "note": args.note or ""})
         gate.pop("accepted_findings", None)
         if args.action == "approve" and args.accept_findings:
             gate["accepted_findings"] = [f.strip() for f in args.accept_findings.split(",") if f.strip()]
+        if args.action == "approve":
+            # checked in memory first: plan.json never holds an approval that fails validation,
+            # even if the check crashes or is interrupted
+            errors = approval_errors(ws, plan, args.gate)
+            if errors:
+                for message in errors:
+                    print(f"ERROR: {message}", file=sys.stderr)
+                print(f"ERROR: gate {args.gate!r} not approved; fix the errors above first", file=sys.stderr)
+                return 1
     write_json(ws / "plan.json", plan)
-    if args.action == "approve":
-        errors, _ = validate(ws)
-        stale = stale_paper_inputs(ws) if args.gate == "submission" else []
-        if stale:
-            errors.append(f"paper/main.pdf: older than {', '.join(stale[:5])}; recompile the paper")
-        if errors:
-            gates[args.gate] = before
-            write_json(ws / "plan.json", plan)
-            for message in errors:
-                print(f"ERROR: {message}", file=sys.stderr)
-            print(f"ERROR: gate {args.gate!r} not approved; fix the errors above first", file=sys.stderr)
-            return 1
     append_log(ws, "pi", f"gate-{args.action}", f"{args.gate} {args.by or ''}".strip())
     print(f"Gate {args.gate}: {gates[args.gate]['status']}")
     return 0
@@ -1142,24 +1262,41 @@ def review_files(ws: Path, listed: list, unmatched: list | None = None) -> dict[
     return hashes
 
 
-def cmd_review(args: argparse.Namespace) -> int:
-    """Check a review the Reviewer wrote and stamp the files it read, with their hashes."""
-    ws = require_workspace(args.workspace)
-    path = ws / "reviews" / args.review / "review.json"
-    if not path.is_file():
-        print(f"ERROR: {path} does not exist; write the review first", file=sys.stderr)
-        return 1
-    prefix = f"reviews/{args.review}/"
+def review_problems(ws: Path, review_id: str) -> list[str]:
+    """Validation errors that stop `review_id` from being recorded: its own record's, and a gap
+    in its target's rounds (round n needs rounds 1..n-1 first, PROTOCOL.md)."""
+    prefix = f"reviews/{review_id}/"
     problems = [e for e in validate(ws)[0] if e.startswith(prefix)]
+    try:
+        review = read_json(ws / "reviews" / review_id / "review.json")
+        target, number = review.get("target"), review.get("round")
+    except (OSError, ValueError, AttributeError):
+        return problems
+    if isinstance(number, int) and not isinstance(number, bool):
+        seen = {r["round"] for r in reviews_of(ws, target)}
+        missing = sorted(set(range(1, number)) - seen)
+        if missing:
+            problems.append(f"reviews: target {target!r} is missing round(s) {', '.join(map(str, missing))} "
+                            f"before {review_id}; write and record those first")
+    return problems
+
+
+def record_review(ws: Path, review_id: str, detail: str = "") -> tuple[dict | None, list[str]]:
+    """Validate a written review and stamp the files it read with their hashes.
+
+    Returns (the recorded review, []) or (None, errors). `crew.py review` and
+    cross_review.py both record through here, so they refuse the same things.
+    """
+    path = ws / "reviews" / review_id / "review.json"
+    if not path.is_file():
+        return None, [f"{path} does not exist; write the review first"]
+    problems = review_problems(ws, review_id)
     if problems:
-        for message in problems:
-            print(f"ERROR: {message}", file=sys.stderr)
-        return 1
+        return None, problems
     review = read_json(path)
     if review.get("recorded"):
-        print(f"ERROR: review {args.review} was already recorded on {review['recorded']}; a review "
-              "stamps the files it read once. Changed files need the next round.", file=sys.stderr)
-        return 1
+        return None, [f"review {review_id} was already recorded on {review['recorded']}; a review "
+                      "stamps the files it read once. Changed files need the next round."]
     unmatched: list = []
     review["files_sha256"] = review_files(ws, review.get("files_read") or [], unmatched)
     review["recorded"] = now()
@@ -1167,7 +1304,19 @@ def cmd_review(args: argparse.Namespace) -> int:
     for value in unmatched:
         print(f"WARN: files_read entry {value!r} matches no file in the workspace")
     append_log(ws, "reviewer", "review-recorded",
-               f"{args.review} verdict={review.get('verdict')} files={len(review['files_sha256'])}")
+               f"{review_id} verdict={review.get('verdict')} files={len(review['files_sha256'])}"
+               + (f" {detail}" if detail else ""))
+    return review, []
+
+
+def cmd_review(args: argparse.Namespace) -> int:
+    """Check a review the Reviewer wrote and stamp the files it read, with their hashes."""
+    ws = require_workspace(args.workspace)
+    review, problems = record_review(ws, args.review)
+    if review is None:
+        for message in problems:
+            print(f"ERROR: {message}", file=sys.stderr)
+        return 1
     print(f"Recorded review {args.review}: verdict {review.get('verdict')}, "
           f"{len(review['files_sha256'])} file(s) stamped")
     return 0
@@ -1432,6 +1581,57 @@ def cmd_rerun(args: argparse.Namespace) -> int:
     return 0 if passed else 1
 
 
+def cmd_task(args: argparse.Namespace) -> int:
+    """Add a task to the board, or move one to a new status, and log it."""
+    ws = require_workspace(args.workspace)
+    try:
+        plan = read_json(ws / "plan.json")
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"ERROR: cannot read plan.json ({exc}); run `crew.py validate`", file=sys.stderr)
+        return 1
+    if not isinstance(plan, dict) or not isinstance(plan.get("tasks", []), list):
+        print("ERROR: plan.json tasks must be a list; run `crew.py validate`", file=sys.stderr)
+        return 1
+    tasks = plan.setdefault("tasks", [])
+    by_id = {t.get("id"): t for t in tasks if isinstance(t, dict)}
+    if not ID_RE.match(args.id):
+        print("ERROR: a task id may contain only letters, digits, dot, dash and underscore", file=sys.stderr)
+        return 1
+    if args.action == "add":
+        if args.id in by_id:
+            print(f"ERROR: task {args.id!r} already exists; move it with `task <ws> <status> {args.id}`",
+                  file=sys.stderr)
+            return 1
+        if not args.owner or not (args.title or "").strip():
+            print("ERROR: `task add` needs --owner <role> and --title", file=sys.stderr)
+            return 1
+        task = {"id": args.id, "title": args.title.strip(), "owner": args.owner, "status": args.status or "todo"}
+        if args.note:
+            task["note"] = args.note
+        tasks.append(task)
+        detail = f"{args.id} added ({task['owner']}, {task['status']})"
+    else:
+        task = by_id.get(args.id)
+        if task is None:
+            known = ", ".join(str(i) for i in by_id) or "none"
+            print(f"ERROR: no task {args.id!r} in plan.json (known: {known}); add it with "
+                  f"`task <ws> add {args.id} --owner <role> --title \"...\"`", file=sys.stderr)
+            return 1
+        if args.owner:
+            task["owner"] = args.owner
+        if args.title:
+            task["title"] = args.title.strip()
+        old = task.get("status")
+        task["status"] = args.action
+        if args.note:
+            task["note"] = args.note
+        detail = f"{args.id} {old} -> {args.action}"
+    write_json(ws / "plan.json", plan)
+    append_log(ws, "pi", "task", detail + (f" ({args.note})" if args.note else ""))
+    print(f"Task {detail}")
+    return 0
+
+
 def cmd_log(args: argparse.Namespace) -> int:
     ws = require_workspace(args.workspace)
     append_log(ws, args.role, args.action, args.detail or "")
@@ -1441,7 +1641,11 @@ def cmd_log(args: argparse.Namespace) -> int:
 
 def cmd_brief(args: argparse.Namespace) -> int:
     ws = require_workspace(args.workspace)
-    text = Path(args.file).read_text(encoding="utf-8") if args.file else sys.stdin.read()
+    try:
+        text = Path(args.file).read_text(encoding="utf-8") if args.file else sys.stdin.read()
+    except OSError as exc:
+        print(f"ERROR: cannot read the brief: {exc}", file=sys.stderr)
+        return 1
     if not text.strip():
         print("ERROR: the brief is empty", file=sys.stderr)
         return 1
@@ -1493,6 +1697,52 @@ def reviews_of(ws: Path, target: str) -> list[dict]:
     return sorted(found, key=lambda r: r["round"])
 
 
+CHANGES_SKIP_DIRS = {".venv", "venv", "__pycache__", ".git", ".superseded", "briefs", "reviews"}
+
+
+def ignore_patterns(ws: Path) -> list[str]:
+    """The workspace .gitignore's file patterns, such as the LaTeX build files `crew.py init`
+    lists. Directory patterns (`data/derived/`) are left out on purpose: a reviewer should
+    still hear that derived data changed."""
+    path = ws / ".gitignore"
+    if not path.is_file():
+        return []
+    lines = (line.strip() for line in path.read_text(encoding="utf-8", errors="replace").splitlines())
+    return [line.lstrip("/") for line in lines
+            if line and not line.startswith(("#", "!")) and not line.endswith("/")]
+
+
+def ignored(relative: str, patterns: list[str]) -> bool:
+    name = relative.rsplit("/", 1)[-1]
+    return any(fnmatch.fnmatchcase(relative, pattern)
+               or ("/" not in pattern and fnmatch.fnmatchcase(name, pattern)) for pattern in patterns)
+
+
+def modified_since(ws: Path, cutoff: float, known: set[str]) -> list[str]:
+    """Workspace files modified after `cutoff` that are not in `known`, skipping tool state,
+    fetched data (data/raw; the manifest records it) and whatever the workspace .gitignore
+    ignores (LaTeX build files, derived data). Ignored directories are not entered."""
+    patterns = ignore_patterns(ws)
+    found: list[str] = []
+    for dirpath, dirnames, filenames in os.walk(ws):
+        base = Path(dirpath).relative_to(ws).as_posix()
+        base = "" if base == "." else base + "/"
+        dirnames[:] = sorted(
+            d for d in dirnames
+            if d not in CHANGES_SKIP_DIRS and base + d != "data/raw" and not ignored(base + d, patterns)
+        )
+        for filename in filenames:
+            relative = base + filename
+            if relative in known or relative == "log.jsonl" or ignored(relative, patterns):
+                continue
+            try:
+                if os.stat(os.path.join(dirpath, filename)).st_mtime > cutoff:
+                    found.append(relative)
+            except OSError:
+                continue
+    return sorted(found)
+
+
 def cmd_changes(args: argparse.Namespace) -> int:
     """What changed since the last recorded review round of a target (read-only).
 
@@ -1518,16 +1768,7 @@ def cmd_changes(args: argparse.Namespace) -> int:
     removed = sorted(p for p in stamped if p not in current and not (ws / p).exists())
     added = sorted(p for p in current if p not in stamped)
     since = parse_time(base.get("recorded") or base.get("created"))
-    skip = {".venv", "venv", "__pycache__", ".git", ".superseded", "briefs", "reviews"}
-    elsewhere = []
-    if since is not None:
-        cutoff = since.timestamp()
-        for path in ws.rglob("*"):
-            relative = path.relative_to(ws)
-            if (path.is_file() and not skip & set(relative.parts) and str(relative) not in current
-                    and relative.parts[:2] != ("data", "raw")  # fetched files; the manifest records them
-                    and str(relative) != "log.jsonl" and path.stat().st_mtime > cutoff):
-                elsewhere.append(str(relative))
+    elsewhere = modified_since(ws, since.timestamp(), set(current)) if since is not None else []
     findings = [f for f in base.get("findings") or [] if isinstance(f, dict)]
     live = [f for f in findings if f.get("status") not in SETTLED]
     log = []
@@ -1700,10 +1941,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("workspace")
     p.set_defaults(func=cmd_status)
 
-    p = sub.add_parser("gate", help="request, approve or reject a human gate")
+    p = sub.add_parser("gate", help="request, approve or reject a human gate; `check` shows what the "
+                       "human is asked to approve and whether approval would go through (read-only)")
     p.add_argument("workspace")
     p.add_argument("gate", choices=GATES)
-    p.add_argument("action", choices=("request", "approve", "reject"))
+    p.add_argument("action", choices=("request", "approve", "reject", "check"))
     p.add_argument("--by", help="name of the human who decided (approve/reject)")
     p.add_argument("--note", help="summary of the request, or the human's words")
     p.add_argument("--accept-findings", help="comma-separated open critical finding ids the human "
@@ -1739,6 +1981,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("workspace")
     p.add_argument("review", help="review id, e.g. code-r2")
     p.set_defaults(func=cmd_review)
+
+    p = sub.add_parser("task", help="add a task to plan.json's board, or set a task's status, and log it")
+    p.add_argument("workspace")
+    p.add_argument("action", choices=("add",) + TASK_STATUSES,
+                   help="`add` a new task, or the task's new status")
+    p.add_argument("id", help="task id, e.g. t3")
+    p.add_argument("--owner", choices=ROLES, help="crew role that owns the task (required for add)")
+    p.add_argument("--title", help="what the task is (required for add)")
+    p.add_argument("--status", choices=TASK_STATUSES, help="initial status for add (default: todo)")
+    p.add_argument("--note", help="one line: what done means, or why it is blocked")
+    p.set_defaults(func=cmd_task)
 
     p = sub.add_parser("log", help="append an entry to log.jsonl with the current time")
     p.add_argument("workspace")
