@@ -25,6 +25,7 @@ import os
 import sys
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -32,6 +33,8 @@ ROOT = Path(__file__).resolve().parent.parent
 GITMODULES = ROOT / ".gitmodules"
 OUT = ROOT / "catalog" / "HEALTH.md"
 API = "https://api.github.com/repos/"
+# GitHub API requests in flight at once
+FETCH_WORKERS = 6
 
 # A repo with no push in this many days is flagged "stale".
 DEFAULT_STALE_DAYS = 365
@@ -268,8 +271,11 @@ def main(argv: list[str] | None = None) -> int:
 
     now = dt.datetime.now(dt.timezone.utc)
     rows = []
-    for path, slug in parse_submodules():
-        repo = fetch_repo(slug)
+    subs = parse_submodules()
+    # a few requests in flight at once; results keep .gitmodules order
+    with ThreadPoolExecutor(max_workers=FETCH_WORKERS) as pool:
+        repos = list(pool.map(fetch_repo, [slug for _, slug in subs]))
+    for (path, slug), repo in zip(subs, repos):
         row = classify(path, slug, repo, now, args.stale_days)
         flag_note = f" [{','.join(row['flags'])}]" if row["flags"] else ""
         print(f"  {slug}: {fmt_stars(row['stars'])}{flag_note}")

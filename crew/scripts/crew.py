@@ -1022,8 +1022,10 @@ def cmd_status(args: argparse.Namespace) -> int:
     for target, review in latest_reviews(reviews).items():
         findings = [f for f in review.get("findings") or [] if isinstance(f, dict)]
         still_open = sum(1 for f in findings if f.get("status") == "open")
+        reviewer = review.get("reviewer") if isinstance(review.get("reviewer"), dict) else {}
         print(f"Review of {target}: round {review.get('round')}, verdict {review.get('verdict')}, "
-              f"{still_open} open finding(s), {len(open_critical(review))} critical")
+              f"{still_open} open finding(s), {len(open_critical(review))} critical, "
+              f"{reviewer.get('independence', 'independence unknown')}")
     print(f"Validation: {len(errors)} error(s), {len(warnings)} warning(s)"
           + ("; run `crew.py validate` for details" if errors else ""))
     return 0

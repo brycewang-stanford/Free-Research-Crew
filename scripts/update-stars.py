@@ -17,6 +17,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlsplit
 from pathlib import Path
 
@@ -36,6 +37,8 @@ CATEGORY = {
 }
 MEDALS = {1: "🥇", 2: "🥈", 3: "🥉"}
 API = "https://api.github.com/repos/"
+# GitHub API requests in flight at once
+FETCH_WORKERS = 6
 
 
 def github_slug(url: str) -> str | None:
@@ -166,8 +169,11 @@ def too_many_failures(failed: int, total: int) -> bool:
 def main() -> int:
     subs = parse_submodules()
     rows = []
-    for path, slug in subs:
-        stars = get_stars(slug)
+    # A handful of requests in flight at once: ~110 lookups take seconds, not a minute,
+    # and stay well under GitHub's secondary rate limit. Results keep .gitmodules order.
+    with ThreadPoolExecutor(max_workers=FETCH_WORKERS) as pool:
+        fetched = list(pool.map(get_stars, [slug for _, slug in subs]))
+    for (path, slug), stars in zip(subs, fetched):
         print(f"  {slug}: {stars}")
         rows.append((stars if stars is not None else -1, path, slug))
     rows.sort(reverse=True)
