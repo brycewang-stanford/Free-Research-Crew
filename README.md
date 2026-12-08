@@ -406,7 +406,7 @@ python3 tools/find_skills.py "regression discontinuity" --limit 1 --install ~/.c
 
 ## 🗂️ 已收录仓库（子模块）
 
-**6,089 个 skills**、分布在 **110 个仓库**（多数 100+ ⭐）中，以浅克隆子模块形式收录在四个目录中，各自按 star 排序。运行 `./setup.sh` 即可全部拉取；只需要顶层仓库时可运行 `ARS_SKIP_NESTED_SUBMODULES=1 ./setup.sh`。完整带 star 的榜单见 [STARS.md](STARS.md)。
+**6,089 个 skills**、分布在 **110 个仓库**（多数 100+ ⭐）中，以浅克隆子模块形式收录在四个目录中，各自按 star 排序。运行 `./setup.sh` 即可全部拉取；只需要顶层仓库时可运行 `ARS_SKIP_NESTED_SUBMODULES=1 ./setup.sh`。默认同时克隆 8 个仓库，可用 `ARS_JOBS=16 ./setup.sh` 调整。完整带 star 的榜单见 [STARS.md](STARS.md)。
 
 - **`skills/`** —— 53 个可复用技能集与插件合集
 - **`systems/`** —— 38 个端到端系统与自主智能体

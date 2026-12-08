@@ -403,7 +403,7 @@ python3 tools/find_skills.py "regression discontinuity" --limit 1 --install ~/.c
 
 ## Bundled Repos (submodules)
 
-**6,089 skills** across **110 repos** (most with 100+ stars) are vendored as shallow git submodules across four folders, sorted by stars within each. Run `./setup.sh` to fetch them all; use `ARS_SKIP_NESTED_SUBMODULES=1 ./setup.sh` when you only need the top-level bundles.
+**6,089 skills** across **110 repos** (most with 100+ stars) are vendored as shallow git submodules across four folders, sorted by stars within each. Run `./setup.sh` to fetch them all; use `ARS_SKIP_NESTED_SUBMODULES=1 ./setup.sh` when you only need the top-level bundles. It clones 8 repos at a time; set `ARS_JOBS=16` (or `1`) to change that.
 
 > Live ranking: see [**STARS.md**](STARS.md) — auto-refreshed weekly by [a GitHub Action](.github/workflows/update-stars.yml).
 >
