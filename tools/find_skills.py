@@ -10,6 +10,10 @@ another collection) and templates are hidden unless ``--all`` is given.
     python3 tools/find_skills.py "literature review" --tag paper-search --limit 5
     python3 tools/find_skills.py rebuttal --collection empirical-research-skills --json
     python3 tools/find_skills.py "regression discontinuity" --limit 2 --install ~/.claude/skills --dry-run
+    python3 tools/find_skills.py --path skills/aris/skills/auto-review-loop/SKILL.md --install ~/.claude/skills
+
+``--path`` picks skills by their exact catalogue path (repeatable), duplicates and
+templates included; the search site's "Install" box gives this command.
 
 ``--install DEST`` copies each listed skill's directory into DEST (it needs the
 submodules: run ./setup.sh first). It refuses to overwrite without ``--force``,
@@ -122,6 +126,20 @@ def search(index: dict, query: str, tag: str | None = None, collection: str | No
     return hits
 
 
+def by_path(index: dict, paths: list[str]) -> tuple[list[Hit], list[str]]:
+    """The skills with exactly these catalogue paths, in the order given, and the paths not found."""
+    known = {skill.get("path"): skill for skill in index.get("skills", [])}
+    hits, missing = [], []
+    for path in paths:
+        path = path.strip()
+        path = path[2:] if path.startswith("./") else path
+        if path in known:
+            hits.append(Hit(1.0, known[path]))
+        else:
+            missing.append(path)
+    return hits, missing
+
+
 def load_index(path: Path = INDEX_PATH) -> dict:
     if not path.exists():
         raise FileNotFoundError(f"{path.relative_to(ROOT)} is missing; run `make catalog`")
@@ -222,6 +240,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--all", action="store_true", help="include rebundled duplicates and templates")
     parser.add_argument("--json", action="store_true", help="print the hits as JSON")
     parser.add_argument("--list-tags", action="store_true", help="list the facet tags and exit")
+    parser.add_argument("--path", action="append", default=[], metavar="PATH",
+                        help="select a skill by its exact path, e.g. skills/x/y/SKILL.md (repeatable)")
     parser.add_argument("--install", metavar="DEST", type=Path,
                         help="copy the listed skills' directories into DEST (e.g. ~/.claude/skills)")
     parser.add_argument("--dry-run", action="store_true", help="with --install: print the plan only")
@@ -245,14 +265,29 @@ def main(argv: list[str] | None = None) -> int:
         for tag in sorted(counts, key=lambda t: (-counts[t], t)):
             print(f"{counts[tag]:>5}  {tag}")
         return 0
+    if args.path:
+        if args.query or args.tag or args.collection:
+            parser.error("--path selects skills by path; drop the query, --tag and --collection")
+        hits, missing = by_path(index, args.path)
+        for path in missing:
+            print(f"ERROR: no catalogued skill has the path {path!r} (see catalog/search-index.json)",
+                  file=sys.stderr)
+        if missing:
+            return 1
+        return finish(args, hits)
     if not args.query and not (args.tag or args.collection):
-        parser.error("give a query, --tag or --collection (or --list-tags)")
+        parser.error("give a query, --tag, --collection or --path (or --list-tags)")
     if args.tag and args.tag not in index.get("tags", []):
         print(f"ERROR: unknown tag {args.tag!r}; known: {', '.join(index.get('tags', []))}", file=sys.stderr)
         return 1
 
     hits = search(index, " ".join(args.query), args.tag, args.collection, args.all)
-    shown = hits if args.limit <= 0 else hits[: args.limit]
+    return finish(args, hits)
+
+
+def finish(args: argparse.Namespace, hits: list[Hit]) -> int:
+    """Print the hits (as text or JSON) and install them if asked."""
+    shown = hits if args.limit <= 0 or args.path else hits[: args.limit]
     if args.json:
         print(json.dumps([dict(h.skill, score=round(h.score, 2)) for h in shown], indent=1, ensure_ascii=False))
     else:

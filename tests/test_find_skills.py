@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -57,6 +58,15 @@ class SearchTests(unittest.TestCase):
 
     def test_no_match_is_empty(self) -> None:
         self.assertEqual(self.names("quantum chromodynamics"), [])
+
+
+class ByPathTests(unittest.TestCase):
+    def test_exact_paths_in_order_including_dups_and_templates(self) -> None:
+        hits, missing = find_skills.by_path(INDEX, ["skills/c/template-skill/SKILL.md",
+                                                    "./skills/b/rebuttal/SKILL.md", "skills/x/SKILL.md"])
+        self.assertEqual([h.skill["path"] for h in hits],
+                         ["skills/c/template-skill/SKILL.md", "skills/b/rebuttal/SKILL.md"])
+        self.assertEqual(missing, ["skills/x/SKILL.md"])
 
 
 class InstallTests(unittest.TestCase):
@@ -148,6 +158,20 @@ class CliTests(unittest.TestCase):
             code = find_skills.main(["difference", "in", "differences", "--limit", "3", "--tag", "causal-inference"])
         self.assertEqual(code, 0)
         self.assertIn("Showing 3 of", out.getvalue())
+
+    def test_path_selects_one_skill_and_rejects_unknown_or_mixed_use(self) -> None:
+        index = find_skills.load_index()
+        path = next(s["path"] for s in index["skills"] if " " in s["path"])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(find_skills.main(["--path", path, "--json"]), 0)
+        self.assertEqual([s["path"] for s in json.loads(out.getvalue())], [path])
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            self.assertEqual(find_skills.main(["--path", "skills/none/SKILL.md"]), 1)
+            with self.assertRaises(SystemExit):
+                find_skills.main(["rebuttal", "--path", path])
+        self.assertIn("no catalogued skill has the path", err.getvalue())
 
     def test_unknown_tag_is_an_error(self) -> None:
         err = io.StringIO()

@@ -413,6 +413,20 @@
     pathWrap.append(copyBtn);
     body.append(metaRow("Path", pathWrap));
 
+    // A collection's root skill is the whole repository; find_skills refuses to install it.
+    const isRoot = skill.path.toLowerCase() === `skills/${skill.collection}/skill.md`.toLowerCase();
+    if (!isRoot) {
+      const command = installCommand(skill.path);
+      const installWrap = el("div", "path-wrap");
+      installWrap.append(el("code", "path", command));
+      const installBtn = el("button", "action", "Copy");
+      installBtn.type = "button";
+      installBtn.title = "Run from a clone of this repo, after ./setup.sh";
+      installBtn.addEventListener("click", () => copyText(command, installBtn, "Copy"));
+      installWrap.append(installBtn);
+      body.append(metaRow("Install", installWrap));
+    }
+
     const links = el("div", "drawer-links");
     const source = sourceUrlFor(skill);
     if (source) links.append(externalLink(source, "View source file ↗", "action"));
@@ -449,6 +463,15 @@
     state.openSkillPath = "";
     writeStateToUrl();
     if (state.lastFocus && typeof state.lastFocus.focus === "function") state.lastFocus.focus();
+  }
+
+  function shellQuote(text) {
+    return /^[A-Za-z0-9._\/:@+-]+$/.test(text) ? text : `'${text.replace(/'/g, "'\\''")}'`;
+  }
+
+  // Copies this one skill (its folder, safety-gated) into Claude Code's skills folder.
+  function installCommand(path) {
+    return `python3 tools/find_skills.py --path ${shellQuote(path)} --install ~/.claude/skills`;
   }
 
   async function copyText(text, button, original) {

@@ -201,6 +201,7 @@ python3 tools/build_starter_kits.py --install literature --dest ~/.claude/skills
 # or search all bundled skills from the terminal and install the hits you pick
 python3 tools/find_skills.py "regression discontinuity" --limit 3
 python3 tools/find_skills.py "regression discontinuity" --limit 1 --install ~/.claude/skills
+# every skill's panel on the search site has a copyable `--path … --install` command
 ```
 
 > 🧰 **New here?** Start with [**catalog/STARTER-KITS.md**](catalog/STARTER-KITS.md): five deep, safety-gated, non-colliding skills for each of 12 research stages. 🗺️ What changed in the field recently is in [**the Q3 2026 update**](docs/landscape-2026.md#q3-2026-update-july--october).

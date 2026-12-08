@@ -46,7 +46,9 @@ make find Q="difference in differences"   # search search-index.json from the te
 
 `tools/find_skills.py` ranks skills by name, facet tags and trigger text; `--tag`,
 `--collection`, `--json`, and `--install DEST` (safety-gated, refuses overwrites) work
-on top of the same index the website uses.
+on top of the same index the website uses. `--path` picks skills by exact path; each
+skill's panel on the website shows the `--path … --install ~/.claude/skills` command to
+copy.
 
 No third-party dependencies — standard-library Python 3.9+.
 
