@@ -100,8 +100,9 @@ and so fails validation.
 ```
 
 `data/raw/` and `data/derived/` are git-ignored: data are fetched and rebuilt by the
-logged data-prep runs, never committed, so their licenses are respected. When a file is
-present its hash must match.
+logged data-prep runs, never committed, so their licenses are respected. The manifest must
+be an object with a `datasets` list (empty is allowed). When the file at a dataset path exists,
+it must be a regular file and its hash must match.
 
 ### Runs
 

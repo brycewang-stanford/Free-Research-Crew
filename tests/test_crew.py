@@ -364,6 +364,33 @@ class CrewWorkspaceTest(unittest.TestCase):
         self.assertEqual(self.errors(), [])
         self.assertTrue(any("not present" in e for e in self.errors(strict=True)))
 
+    def test_dataset_manifest_requires_an_object_with_a_list(self) -> None:
+        manifest = self.ws / "data" / "manifest.json"
+        for value, expected in (
+            ([], "expected an object"),
+            (None, "expected an object"),
+            ({}, "datasets must be a list"),
+            ({"datasets": None}, "datasets must be a list"),
+            ({"datasets": {}}, "datasets must be a list"),
+            ({"datasets": 3}, "datasets must be a list"),
+            ({"datasets": ""}, "datasets must be a list"),
+        ):
+            with self.subTest(value=value):
+                manifest.write_text(json.dumps(value))
+                code, out = call("validate", str(self.ws), "--strict")
+                self.assertEqual(code, 1, out)
+                self.assertIn(f"data/manifest.json: {expected}", out)
+        manifest.write_text(json.dumps({"datasets": []}))
+        self.assertEqual(call("validate", str(self.ws), "--strict")[0], 0)
+
+    def test_dataset_path_must_name_a_file_when_present(self) -> None:
+        entry = {"id": "d", "origin": "https://example.org/d.csv", "license": "CC0",
+                 "path": "data", "sha256": "test-digest", "retrieved_on": "2026-11-18"}
+        edit_json(self.ws / "data" / "manifest.json", lambda manifest: manifest["datasets"].append(entry))
+        code, out = call("validate", str(self.ws))
+        self.assertEqual(code, 1, out)
+        self.assertIn("data/manifest.json: datasets[0]: path must name a file", out)
+
     def test_full_path_through_all_four_gates(self) -> None:
         self.to_design()
         self.run_main()

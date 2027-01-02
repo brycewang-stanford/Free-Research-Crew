@@ -587,13 +587,19 @@ def _validate(ws: Path, strict: bool, plan_override: dict | None) -> tuple[list[
     manifest_path = ws / "data" / "manifest.json"
     dataset_ids: set[str] = set()
     if manifest_path.exists():
+        datasets = []
         try:
             manifest = read_json(manifest_path)
         except json.JSONDecodeError as exc:
-            manifest = {}
             errors.append(f"data/manifest.json: not valid JSON ({exc.msg})")
-        datasets = manifest.get("datasets") if isinstance(manifest, dict) else None
-        for index, item in enumerate(datasets or []):
+        else:
+            if not isinstance(manifest, dict):
+                errors.append("data/manifest.json: expected an object")
+            elif not isinstance(manifest.get("datasets"), list):
+                errors.append("data/manifest.json: datasets must be a list")
+            else:
+                datasets = manifest["datasets"]
+        for index, item in enumerate(datasets):
             label = f"data/manifest.json: datasets[{index}]"
             if not isinstance(item, dict):
                 errors.append(f"{label}: expected an object")
@@ -607,6 +613,8 @@ def _validate(ws: Path, strict: bool, plan_override: dict | None) -> tuple[list[
                 errors.append(f"{label}: path must be relative and inside the workspace")
             elif not target.exists():
                 soft.append(f"{label}: file {item.get('path')} is not present (cannot check its hash)")
+            elif not target.is_file():
+                errors.append(f"{label}: path must name a file")
             elif item.get("sha256") and sha256(target) != item["sha256"]:
                 errors.append(f"{label}: {item.get('path')} does not match the recorded sha256")
 
